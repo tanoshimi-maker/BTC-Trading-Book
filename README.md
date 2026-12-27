@@ -97,7 +97,7 @@
 - [full_book/btc_quant_trading_book.md](full_book/btc_quant_trading_book.md)
 
 ### 2. 在线网页阅读（GitHub Pages / 本地预览）
-本项目内置基于 Docsify v4 构建的酸性设计（Acid Graphics）交互式阅读站点，支持左侧多级目录折叠、中英文全文搜索、KaTeX 公式高清渲染、Python 代码一键复制、顶部阅读进度条、字数与预计阅读时间统计及章节快捷翻页。
+本项目内置基于 Docsify 构建的交互式阅读站点，支持左侧多级目录折叠、中英文全文搜索、KaTeX 公式高清渲染、Python 代码一键复制、顶部阅读进度条、字数与预计阅读时间统计及章节快捷翻页。
 
 - **GitHub Pages 部署**：在仓库 `Settings → Pages` 中将 Source 设为 `Deploy from a branch`，选择 `main` 分支与 `/ (root)` 目录保存即可上线。
 - **本地预览**：在仓库根目录运行任意静态 HTTP 服务即可浏览器预览：
