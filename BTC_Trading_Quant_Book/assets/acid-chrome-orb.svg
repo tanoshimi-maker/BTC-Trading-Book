@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none">
+  <defs>
+    <!-- 液态铬金属主渐变 -->
+    <linearGradient id="chromeMain" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="18%" stop-color="#C9D6EA"/>
+      <stop offset="36%" stop-color="#475066"/>
+      <stop offset="52%" stop-color="#F7FAFF"/>
+      <stop offset="68%" stop-color="#7B61FF"/>
+      <stop offset="84%" stop-color="#1E2233"/>
+      <stop offset="100%" stop-color="#CCFF00"/>
+    </linearGradient>
+
+    <!-- 液态铬高光球核 -->
+    <radialGradient id="chromeSphere" cx="34%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="16%" stop-color="#E7F0FF"/>
+      <stop offset="38%" stop-color="#8A97B5"/>
+      <stop offset="58%" stop-color="#1A172B"/>
+      <stop offset="76%" stop-color="#8A2BFF"/>
+      <stop offset="90%" stop-color="#CCFF00" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </radialGradient>
+
+    <!-- 酸性荧光环渐变 -->
+    <linearGradient id="acidOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CCFF00"/>
+      <stop offset="45%" stop-color="#00F0FF"/>
+      <stop offset="75%" stop-color="#FF1F8F"/>
+      <stop offset="100%" stop-color="#CCFF00"/>
+    </linearGradient>
+
+    <!-- 紫外光晕 -->
+    <radialGradient id="auraGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8A2BFF" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#CCFF00" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 底层全息发光气场 -->
+  <circle cx="180" cy="180" r="158" fill="url(#auraGlow)"/>
+
+  <!-- 外部精密刻度虚线环 -->
+  <circle cx="180" cy="180" r="144" stroke="#CCFF00" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 7"/>
+  <circle cx="180" cy="180" r="126" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="0.9"/>
+
+  <!-- 倾斜后半轨道环 -->
+  <g transform="rotate(-24 180 180)">
+    <ellipse cx="180" cy="180" rx="154" ry="44" stroke="url(#acidOrbit)" stroke-width="2.4" stroke-opacity="0.88" filter="url(#neonBlur)"/>
+    <ellipse cx="180" cy="180" rx="138" ry="34" stroke="#FFFFFF" stroke-width="0.9" stroke-opacity="0.45" stroke-dasharray="10 6"/>
+  </g>
+
+  <!-- 反向交叉极轨道 -->
+  <g transform="rotate(34 180 180)">
+    <ellipse cx="180" cy="180" rx="146" ry="52" stroke="#FF1F8F" stroke-width="1.4" stroke-opacity="0.65"/>
+  </g>
+
+  <!-- 中心 Y2K 线框经纬球 -->
+  <g>
+    <circle cx="180" cy="180" r="88" fill="url(#chromeSphere)" fill-opacity="0.92" stroke="url(#chromeMain)" stroke-width="2.2"/>
+
+    <!-- 球面经线 -->
+    <ellipse cx="180" cy="180" rx="64" ry="88" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1.1"/>
+    <ellipse cx="180" cy="180" rx="34" ry="88" stroke="#CCFF00" stroke-opacity="0.55" stroke-width="1.1"/>
+    <line x1="180" y1="92" x2="180" y2="268" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+
+    <!-- 球面纬线 -->
+    <ellipse cx="180" cy="180" rx="88" ry="26" stroke="#00F0FF" stroke-opacity="0.52" stroke-width="1.1"/>
+    <ellipse cx="180" cy="148" rx="81" ry="18" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1"/>
+    <ellipse cx="180" cy="212" rx="81" ry="18" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1"/>
+    <ellipse cx="180" cy="122" rx="64" ry="11" stroke="#CCFF00" stroke-opacity="0.35" stroke-width="0.9"/>
+    <ellipse cx="180" cy="238" rx="64" ry="11" stroke="#FF1F8F" stroke-opacity="0.4" stroke-width="0.9"/>
+
+    <!-- 液态高光镜面反射弧 -->
+    <path d="M132 134 C146 112, 178 106, 202 114 C174 118, 150 132, 138 156 Z" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+
+  <!-- 前景高光斜轨切片 -->
+  <g transform="rotate(-24 180 180)">
+    <path d="M 26 180 A 154 44 0 0 0 334 180" stroke="url(#acidOrbit)" stroke-width="3.6" stroke-linecap="round" filter="url(#neonBlur)"/>
+    <!-- 轨道游动节点 -->
+    <circle cx="322" cy="194" r="6" fill="#CCFF00" stroke="#050507" stroke-width="2"/>
+    <circle cx="48" cy="162" r="4.5" fill="#00F0FF" stroke="#050507" stroke-width="1.5"/>
+  </g>
+
+  <!-- Y2K 尖锐液态铬四角星闪耀 -->
+  <g filter="url(#neonBlur)">
+    <path d="M294 64 L300 84 L320 90 L300 96 L294 116 L288 96 L268 90 L288 84 Z" fill="#CCFF00"/>
+    <path d="M68 250 L72 263 L85 267 L72 271 L68 284 L64 271 L51 267 L64 263 Z" fill="#FFFFFF"/>
+    <path d="M274 268 L277 277 L286 280 L277 283 L274 292 L271 283 L262 280 L271 277 Z" fill="#FF1F8F"/>
+  </g>
+
+  <!-- 精密十字准星 -->
+  <g stroke="#CCFF00" stroke-width="1.2" stroke-opacity="0.75">
+    <line x1="48" y1="74" x2="64" y2="74"/>
+    <line x1="56" y1="66" x2="56" y2="82"/>
+    <circle cx="56" cy="74" r="5" fill="none"/>
+  </g>
+</svg>

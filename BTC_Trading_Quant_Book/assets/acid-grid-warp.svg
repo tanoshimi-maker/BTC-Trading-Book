@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="meshLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CCFF00" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#8A2BFF" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#FF1F8F" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="meshMask" cx="76%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#CCFF00" stop-opacity="0.22"/>
+      <stop offset="52%" stop-color="#8A2BFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="420" fill="url(#meshMask)"/>
+
+  <!-- 扭曲双曲透视酸性网格 -->
+  <g stroke="url(#meshLine)" stroke-width="1">
+    <!-- 纵向弧线 -->
+    <path d="M 60 0 Q 210 210, 40 420"/>
+    <path d="M 150 0 Q 290 210, 140 420"/>
+    <path d="M 250 0 Q 370 210, 250 420"/>
+    <path d="M 360 0 Q 450 210, 360 420"/>
+    <path d="M 470 0 Q 535 210, 470 420"/>
+    <path d="M 580 0 Q 615 210, 580 420"/>
+    <path d="M 690 0 Q 690 210, 690 420"/>
+    <path d="M 780 0 Q 740 210, 780 420"/>
+
+    <!-- 横向波浪透视线 -->
+    <path d="M 0 52 Q 420 112, 800 32"/>
+    <path d="M 0 118 Q 420 164, 800 102"/>
+    <path d="M 0 188 Q 420 216, 800 176"/>
+    <path d="M 0 258 Q 420 264, 800 256"/>
+    <path d="M 0 328 Q 420 306, 800 338"/>
+    <path d="M 0 392 Q 420 344, 800 408"/>
+  </g>
+
+  <!-- 扭曲极坐标引力井 -->
+  <g stroke="#CCFF00" stroke-opacity="0.18" stroke-width="1">
+    <ellipse cx="620" cy="200" rx="220" ry="74" transform="rotate(-14 620 200)"/>
+    <ellipse cx="620" cy="200" rx="164" ry="52" transform="rotate(-14 620 200)"/>
+    <ellipse cx="620" cy="200" rx="108" ry="32" transform="rotate(-14 620 200)"/>
+  </g>
+</svg>
