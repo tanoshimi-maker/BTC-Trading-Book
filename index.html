@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
+  <meta name="description" content="BTC 短线与波段合约量化交易认知教材：从生存风控、盘口订单流、衍生品对冲到博弈执行与宏观过滤的硬核数理体系" />
+  <title>BTC 短线与波段合约量化交易认知教材</title>
+
+  <!-- 酸性风格 × BTC 定制页面图标 -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-acid-btc.svg" />
+  <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon-acid-btc.svg" />
+  <link rel="apple-touch-icon" href="assets/favicon-acid-btc.svg" />
+
+  <!-- 酸性设计实验几何字体 Syne + Space Grotesk + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" />
+
+  <!-- Docsify 核心基础样式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css" />
+  <!-- 侧栏折叠箭头样式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse/dist/sidebar.min.css" />
+  <!-- KaTeX 公式样式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+
+  <style>
+    /* =====================================================================
+       ACID GRAPHICS (酸性设计 · Y2K 液态铬 × 荧光酸绿 × 紫外霓虹实验美学)
+       纯黑高对比基底 + 液态金属光泽 + 定制 SVG 矢量素材 + 流畅动效
+       ===================================================================== */
+    :root {
+      --bg-void: #050508;
+      --bg-sidebar: #06060A;
+      --bg-panel: #0B0B12;
+      --bg-panel-2: #12111D;
+      --bg-code: #040407;
+      --bg-math: #080712;
+
+      --ink: #E8ECF4;
+      --ink-strong: #FFFFFF;
+      --ink-soft: #A7AFC2;
+      --ink-muted: #6E768C;
+
+      --acid-lime: #CCFF00;
+      --acid-lime-glow: rgba(204, 255, 0, 0.36);
+      --acid-magenta: #FF1F8F;
+      --acid-violet: #8A2BFF;
+      --acid-lavender: #C084FC;
+      --acid-cyan: #00F0FF;
+      --chrome-hi: #FFFFFF;
+      --chrome-mid: #B5C0D4;
+      --chrome-lo: #5A647B;
+
+      --border-hair: rgba(255, 255, 255, 0.11);
+      --border-lime: rgba(204, 255, 0, 0.42);
+      --border-violet: rgba(138, 43, 255, 0.42);
+
+      --sidebar-width: 306px;
+      --theme-color: #CCFF00;
+      --font-acid: "Syne", "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-display: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* ========================= 核心动效关键帧 ========================= */
+    @keyframes acidBorderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes acidMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-10px) rotate(5deg) scale(1.025); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulseAcid {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-24deg); }
+      45%, 100% { transform: translateX(260%) skewX(-24deg); }
+    }
+
+    @keyframes acidFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    html, body {
+      background-color: var(--bg-void);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      /* 纯黑底 + 酸性紫外/荧光绿深空弥散光 + 精密坐标微网格 */
+      background-image:
+        radial-gradient(circle at 86% 12%, rgba(138, 43, 255, 0.16), transparent 36%),
+        radial-gradient(circle at 18% 85%, rgba(204, 255, 0, 0.085), transparent 38%),
+        radial-gradient(circle at 60% 52%, rgba(255, 31, 143, 0.065), transparent 42%),
+        linear-gradient(rgba(204, 255, 0, 0.026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(138, 43, 255, 0.032) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+    }
+
+    ::selection {
+      background: var(--acid-lime);
+      color: #050508;
+    }
+
+    /* 酸性细滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040407;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--acid-lime), var(--acid-violet));
+      border-radius: 999px;
+    }
+
+    /* ========================= 顶部酸性流动阅读进度条 ========================= */
+    #reading-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--acid-lime), var(--acid-cyan), var(--acid-magenta), var(--acid-violet), var(--acid-lime));
+      background-size: 240% 100%;
+      animation: acidBorderFlow 5s linear infinite;
+      box-shadow: 0 0 14px rgba(204, 255, 0, 0.7), 0 0 6px rgba(0, 240, 255, 0.55);
+      z-index: 9999;
+      transition: width 0.08s linear;
+    }
+
+    /* ========================= 侧栏 (酸性工业导航甲板) ========================= */
+    .sidebar {
+      width: var(--sidebar-width) !important;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(138, 43, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(204, 255, 0, 0.06), transparent 45%),
+        var(--bg-sidebar);
+      border-right: 1px solid rgba(204, 255, 0, 0.24);
+      padding: 16px 14px 40px;
+      box-shadow: 8px 0 32px rgba(0, 0, 0, 0.65);
+      color: var(--ink);
+    }
+
+    body.close .sidebar {
+      transform: translateX(calc(-1 * var(--sidebar-width)));
+    }
+
+    .content {
+      left: var(--sidebar-width);
+      padding-top: 8px;
+      background: transparent;
+    }
+
+    body.close .content {
+      left: 0;
+    }
+
+    /* 侧栏品牌铬金酸性铭牌 */
+    .sidebar .app-name {
+      margin: 8px 4px 16px;
+      text-align: left;
+    }
+
+    .sidebar .app-name-link {
+      position: relative;
+      display: block;
+      background:
+        radial-gradient(circle at 92% 20%, rgba(204, 255, 0, 0.16), transparent 52%),
+        linear-gradient(135deg, #131120 0%, #090910 100%);
+      color: var(--ink-strong) !important;
+      font-family: var(--font-acid);
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: 0.02em;
+      line-height: 1.38;
+      padding: 13px 44px 12px 16px;
+      border: 1px solid rgba(204, 255, 0, 0.42);
+      border-radius: 12px;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      white-space: normal;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, text-shadow 0.18s ease;
+    }
+
+    /* 左侧流动酸性霓虹边 */
+    .sidebar .app-name-link::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--acid-lime) 0%, var(--acid-cyan) 50%, var(--acid-magenta) 100%);
+    }
+
+    .sidebar .app-name-link::after {
+      content: "ACID.QUANT // BOOK";
+      display: block;
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--acid-lime);
+    }
+
+    .sidebar .app-name-link:hover {
+      border-color: var(--acid-lime);
+      text-shadow: -1.5px 0 0 rgba(255, 31, 143, 0.8), 1.5px 0 0 rgba(0, 240, 255, 0.85);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(204, 255, 0, 0.24);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    /* 侧栏品牌旋转星芒 SVG */
+    .acid-brand-star {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
+      pointer-events: none;
+      animation: spinSlow 14s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(204, 255, 0, 0.55));
+    }
+
+    /* 搜索框：暗黑高对比酸性输入槽 */
+    .search {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 6px 4px 14px !important;
+      margin: 0 2px 12px !important;
+    }
+
+    .search .input-wrap {
+      background: transparent !important;
+    }
+
+    .search input {
+      width: 100%;
+      background: #0A0A12 !important;
+      color: var(--ink-strong) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-radius: 999px !important;
+      padding: 9px 14px !important;
+      font-size: 12.8px;
+      font-family: var(--font-mono);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search input:focus {
+      border-color: var(--acid-lime) !important;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.6),
+        0 0 0 2.5px rgba(204, 255, 0, 0.22),
+        0 0 18px rgba(204, 255, 0, 0.16) !important;
+    }
+
+    .search .clear-button svg path {
+      fill: var(--acid-lime);
+    }
+
+    .search .results-panel.show {
+      margin-top: 10px;
+      background: #0C0B14;
+      border: 1px solid var(--border-lime);
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 20px rgba(138, 43, 255, 0.18);
+      padding: 8px 11px;
+    }
+
+    .search .matching-post {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 8px 2px;
+    }
+
+    .search .matching-post:last-child {
+      border-bottom: none !important;
+    }
+
+    .search .matching-post h2 {
+      color: var(--acid-lime) !important;
+      font-size: 13.5px !important;
+      margin: 0 0 4px !important;
+    }
+
+    .search .matching-post p {
+      color: var(--ink-soft) !important;
+      font-size: 12.2px !important;
+      line-height: 1.55 !important;
+    }
+
+    .search .search-keyword {
+      color: #050508 !important;
+      font-weight: 700;
+      background: var(--acid-lime);
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    /* 侧栏目录 */
+    .sidebar-nav {
+      padding-bottom: 36px;
+    }
+
+    .sidebar-nav ul {
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .sidebar-nav li {
+      margin: 3px 0 !important;
+    }
+
+    .sidebar-nav li.folder,
+    .sidebar-nav li.file,
+    .sidebar-nav li.collapse,
+    .sidebar-nav li.open {
+      background-image: none !important;
+    }
+
+    .sidebar-nav li.folder::before {
+      border-color: var(--acid-lime) !important;
+      opacity: 0.88;
+    }
+
+    .sidebar-nav li.folder.open::before {
+      border-color: var(--acid-cyan) !important;
+      opacity: 1;
+    }
+
+    .sidebar-nav a {
+      color: var(--ink-soft) !important;
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      line-height: 1.46 !important;
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      text-decoration: none !important;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .sidebar-nav > ul > li > a {
+      color: var(--ink) !important;
+      font-weight: 600;
+      font-size: 13.8px;
+      margin-top: 4px;
+    }
+
+    .sidebar-nav > ul > li > ul {
+      margin: 3px 0 8px 14px !important;
+      padding-left: 10px !important;
+      border-left: 1px dashed rgba(204, 255, 0, 0.28);
+    }
+
+    .sidebar-nav > ul > li > ul > li > a {
+      font-weight: 400;
+      font-size: 12.6px;
+      color: var(--ink-muted) !important;
+      padding: 4px 8px;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(138, 43, 255, 0.15);
+      color: var(--ink-strong) !important;
+      border-color: rgba(204, 255, 0, 0.28);
+      transform: translateX(2px);
+    }
+
+    /* 酸性高电压反色激活态：纯荧光酸绿底 + 纯黑粗体 */
+    .sidebar-nav li.active > a,
+    .sidebar-nav li.acid-chapter-active > a,
+    .sidebar-nav a.active {
+      background: var(--acid-lime) !important;
+      color: #050508 !important;
+      font-weight: 800 !important;
+      border: 1px solid var(--acid-lime) !important;
+      box-shadow: 0 0 18px rgba(204, 255, 0, 0.36) !important;
+    }
+
+    /* 侧栏折叠按钮 */
+    .sidebar-toggle {
+      position: fixed;
+      left: calc(var(--sidebar-width) + 12px);
+      top: 12px;
+      bottom: auto !important;
+      width: 34px !important;
+      height: 34px !important;
+      padding: 0 !important;
+      background: rgba(8, 8, 14, 0.88) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(204, 255, 0, 0.45) !important;
+      border-radius: 9px !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: left 0.25s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
+    }
+
+    .sidebar-toggle:hover {
+      background: var(--acid-lime) !important;
+      box-shadow: 0 0 20px rgba(204, 255, 0, 0.55) !important;
+      transform: scale(1.05);
+    }
+
+    .sidebar-toggle:hover span {
+      background-color: #050508 !important;
+    }
+
+    body.close .sidebar-toggle {
+      left: 12px !important;
+    }
+
+    .sidebar-toggle-button {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sidebar-toggle span {
+      background-color: var(--acid-lime) !important;
+      height: 2px !important;
+      width: 15px !important;
+      margin: 0 !important;
+      border-radius: 2px;
+      transition: background-color 0.18s ease;
+    }
+
+    /* ========================= 首页酸性设计视觉主舞台 (Hero) ========================= */
+    .acid-hero {
+      position: relative;
+      --mx: 78%;
+      --my: 30%;
+      background:
+        radial-gradient(circle 340px at var(--mx) var(--my), rgba(204, 255, 0, 0.16), transparent 65%),
+        radial-gradient(ellipse 68% 72% at 96% 14%, rgba(138, 43, 255, 0.34), transparent 60%),
+        radial-gradient(ellipse 60% 58% at 88% 98%, rgba(255, 31, 143, 0.26), transparent 58%),
+        url("assets/acid-grid-warp.svg") center / cover no-repeat,
+        linear-gradient(145deg, #0D0B17 0%, #06060B 56%, #0D0816 100%);
+      border: 1.5px solid transparent;
+      border-radius: 20px;
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(204, 255, 0, 0.36),
+        0 0 36px rgba(138, 43, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      padding: 64px 34px 24px;
+      margin: 4px 0 26px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* 流动虹彩外框 */
+    .acid-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1.5px;
+      border-radius: 20px;
+      background: linear-gradient(120deg, var(--acid-lime), var(--acid-cyan), var(--acid-violet), var(--acid-magenta), var(--acid-lime));
+      background-size: 260% 260%;
+      animation: acidBorderFlow 7s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* 首页顶部动态酸性跑马灯条 */
+    .acid-marquee-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      background: var(--acid-lime);
+      color: #050508;
+      border-bottom: 1.5px solid #050508;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      z-index: 5;
+      user-select: none;
+    }
+
+    .acid-marquee-track {
+      display: flex;
+      white-space: nowrap;
+      will-change: transform;
+      animation: acidMarquee 22s linear infinite;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .acid-marquee-track span {
+      padding-right: 32px;
+    }
+
+    /* 悬浮旋转液态铬球体 SVG */
+    .acid-hero-orb {
+      position: absolute;
+      right: -26px;
+      top: 42px;
+      width: 255px;
+      height: 255px;
+      opacity: 0.88;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatOrb 7.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 26px rgba(138, 43, 255, 0.45));
+    }
+
+    /* 反向旋转 16 芒酸性尖星 SVG */
+    .acid-hero-star {
+      position: absolute;
+      right: 22px;
+      bottom: 58px;
+      width: 72px;
+      height: 72px;
+      opacity: 0.88;
+      pointer-events: none;
+      z-index: 2;
+      animation: spinReverse 20s linear infinite;
+      filter: drop-shadow(0 0 14px rgba(204, 255, 0, 0.48));
+    }
+
+    .acid-hero-decor,
+    .acid-hero-title,
+    .acid-hero-sub,
+    .acid-hero-actions,
+    .acid-hero-barcode {
+      position: relative;
+      z-index: 3;
+    }
+
+    .acid-hero-decor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+      max-width: 76%;
+    }
+
+    .acid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .acid-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .acid-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: pulseAcid 2.4s ease-in-out infinite;
+    }
+
+    .acid-lime {
+      background: rgba(204, 255, 0, 0.14);
+      color: var(--acid-lime);
+      border-color: rgba(204, 255, 0, 0.5);
+      box-shadow: 0 0 12px rgba(204, 255, 0, 0.16);
+    }
+    .acid-lime::before { background: var(--acid-lime); box-shadow: 0 0 8px var(--acid-lime); }
+
+    .acid-magenta {
+      background: rgba(255, 31, 143, 0.16);
+      color: #FF7BC0;
+      border-color: rgba(255, 31, 143, 0.52);
+    }
+    .acid-magenta::before { background: var(--acid-magenta); box-shadow: 0 0 8px var(--acid-magenta); }
+
+    .acid-cyan {
+      background: rgba(0, 240, 255, 0.12);
+      color: #6EF8FF;
+      border-color: rgba(0, 240, 255, 0.48);
+    }
+    .acid-cyan::before { background: var(--acid-cyan); box-shadow: 0 0 8px var(--acid-cyan); }
+
+    .acid-violet {
+      background: rgba(138, 43, 255, 0.18);
+      color: #D9B8FF;
+      border-color: rgba(180, 76, 255, 0.52);
+    }
+    .acid-violet::before { background: var(--acid-lavender); box-shadow: 0 0 8px var(--acid-violet); }
+
+    /* 液态铬金属主标题 + 悬停色散微效 */
+    .acid-hero-title {
+      font-family: var(--font-acid) !important;
+      font-size: 2.32em !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      letter-spacing: -0.02em !important;
+      margin: 4px 0 14px !important;
+      border: none !important;
+      padding: 0 !important;
+      max-width: 78%;
+      background: linear-gradient(125deg, #FFFFFF 0%, #D9E4F5 26%, #CCFF00 50%, #FFFFFF 72%, #C49BFF 100%) !important;
+      background-size: 220% 220% !important;
+      animation: acidBorderFlow 9s ease infinite;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      color: #FFFFFF !important;
+      filter: drop-shadow(0 6px 24px rgba(138, 43, 255, 0.35));
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .acid-hero-title:hover {
+      filter:
+        drop-shadow(-2px 0 0 rgba(255, 31, 143, 0.85))
+        drop-shadow(2px 0 0 rgba(0, 240, 255, 0.85))
+        drop-shadow(0 0 22px rgba(204, 255, 0, 0.32));
+    }
+
+    .acid-hero-title::after {
+      display: none !important;
+    }
+
+    .acid-hero-sub {
+      font-size: 14.8px;
+      line-height: 1.8;
+      color: #C7CFE0;
+      margin: 0 0 24px;
+      max-width: 560px;
+      text-shadow: 0 2px 12px rgba(5, 5, 8, 0.9);
+    }
+
+    .acid-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .acid-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-acid);
+      font-size: 14.2px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 12px 22px;
+      border-radius: 999px;
+      text-decoration: none !important;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.22s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .acid-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 38%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: translateX(-160%) skewX(-24deg);
+      animation: sheenSweep 4.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .acid-btn-primary {
+      background: var(--acid-lime);
+      color: #050508 !important;
+      border: 1.5px solid #ECFF99;
+      box-shadow:
+        0 0 24px rgba(204, 255, 0, 0.42),
+        0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .acid-btn-primary:hover {
+      background: #DBFF3D !important;
+      color: #050508 !important;
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 34px rgba(204, 255, 0, 0.65),
+        -3px 3px 0 var(--acid-magenta),
+        3px -2px 0 var(--acid-cyan);
+    }
+
+    .acid-btn-secondary {
+      background: rgba(16, 12, 28, 0.82);
+      backdrop-filter: blur(10px);
+      color: #FFFFFF !important;
+      border: 1.5px solid rgba(180, 76, 255, 0.68);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .acid-btn-secondary::after {
+      animation-delay: 2.2s;
+    }
+
+    .acid-btn-secondary:hover {
+      background: rgba(138, 43, 255, 0.24) !important;
+      color: var(--acid-cyan) !important;
+      border-color: var(--acid-cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.34);
+    }
+
+    /* Hero 底部工业条形码规格条 */
+    .acid-hero-barcode {
+      padding-top: 14px;
+      border-top: 1px dashed rgba(204, 255, 0, 0.24);
+      display: flex;
+      align-items: center;
+    }
+
+    .acid-hero-barcode img {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      opacity: 0.9;
+    }
+
+    /* ========================= 四联酸性铬金数据卡片 ========================= */
+    .acid-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 0 0 34px;
+    }
+    @media (max-width: 960px) {
+      .acid-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .acid-stat {
+      position: relative;
+      padding: 18px 16px 16px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(138, 43, 255, 0.14), transparent 62%),
+        linear-gradient(160deg, #11101C 0%, #090910 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      text-align: left;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .acid-stat::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.11) 50%, transparent 70%);
+      transform: translateX(-130%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+
+    .acid-stat:hover::after {
+      transform: translateX(130%);
+    }
+
+    .acid-stat:hover {
+      transform: translateY(-4px);
+    }
+
+    .acid-stat::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .acid-stat-lime { border-color: rgba(204, 255, 0, 0.3); }
+    .acid-stat-lime::before { background: linear-gradient(90deg, var(--acid-lime), transparent); }
+    .acid-stat-lime .acid-stat-num { color: var(--acid-lime); text-shadow: 0 0 18px rgba(204, 255, 0, 0.34); }
+    .acid-stat-lime:hover { border-color: var(--acid-lime); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(204, 255, 0, 0.2); }
+
+    .acid-stat-magenta { border-color: rgba(255, 31, 143, 0.32); }
+    .acid-stat-magenta::before { background: linear-gradient(90deg, var(--acid-magenta), transparent); }
+    .acid-stat-magenta .acid-stat-num { color: #FF55AC; text-shadow: 0 0 18px rgba(255, 31, 143, 0.38); }
+    .acid-stat-magenta:hover { border-color: var(--acid-magenta); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(255, 31, 143, 0.22); }
+
+    .acid-stat-cyan { border-color: rgba(0, 240, 255, 0.3); }
+    .acid-stat-cyan::before { background: linear-gradient(90deg, var(--acid-cyan), transparent); }
+    .acid-stat-cyan .acid-stat-num { color: var(--acid-cyan); text-shadow: 0 0 18px rgba(0, 240, 255, 0.34); }
+    .acid-stat-cyan:hover { border-color: var(--acid-cyan); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(0, 240, 255, 0.2); }
+
+    .acid-stat-violet { border-color: rgba(180, 76, 255, 0.34); }
+    .acid-stat-violet::before { background: linear-gradient(90deg, var(--acid-lavender), transparent); }
+    .acid-stat-violet .acid-stat-num { color: #CE9CFF; text-shadow: 0 0 18px rgba(138, 43, 255, 0.42); }
+    .acid-stat-violet:hover { border-color: var(--acid-lavender); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(138, 43, 255, 0.26); }
+
+    .acid-stat-num {
+      font-family: var(--font-acid);
+      font-size: 1.42em;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .acid-stat-label {
+      font-family: var(--font-mono);
+      font-size: 11.6px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin-top: 7px;
+      line-height: 1.45;
+    }
+
+    /* ========================= 正文与章节排版 ========================= */
+    .markdown-section {
+      max-width: 920px;
+      padding: 52px 46px 88px;
+      font-size: 15.5px;
+      line-height: 1.88;
+      color: var(--ink);
+      animation: acidFadeUp 0.35s ease-out;
+    }
+
+    .markdown-section p,
+    .markdown-section li {
+      color: var(--ink);
+    }
+
+    .markdown-section strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .markdown-section hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--acid-lime), var(--acid-violet), var(--acid-magenta), transparent);
+      opacity: 0.55;
+      margin: 32px 0;
+    }
+
+    /* 标题锚点继承标题主色与无下划线样式 */
+    .markdown-section h1 a,
+    .markdown-section h2 a,
+    .markdown-section h3 a,
+    .markdown-section h4 a,
+    .markdown-section h1 a.anchor,
+    .markdown-section h2 a.anchor,
+    .markdown-section h3 a.anchor,
+    .markdown-section h4 a.anchor {
+      color: inherit !important;
+      text-decoration: none !important;
+      border-bottom: none !important;
+      background: transparent !important;
+      font-weight: inherit !important;
+    }
+
+    .markdown-section h1 a span,
+    .markdown-section h2 a span,
+    .markdown-section h3 a span,
+    .markdown-section h4 a span {
+      color: inherit !important;
+    }
+
+    /* H1：液态铬章节主标题 + 流动酸性底线 + 右侧 Y2K SVG 徽章 */
+    .markdown-section h1 {
+      position: relative;
+      display: block;
+      font-family: var(--font-acid);
+      font-size: 2.02em;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin: 0.15em 0 0.7em;
+      padding: 0 96px 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      letter-spacing: -0.015em;
+    }
+
+    .markdown-section h1::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1.5px;
+      width: 148px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--acid-lime), var(--acid-cyan), var(--acid-magenta), var(--acid-lime));
+      background-size: 220% 100%;
+      animation: acidBorderFlow 5s linear infinite;
+      box-shadow: 0 0 14px rgba(204, 255, 0, 0.55);
+    }
+
+    .acid-h1-sigil {
+      position: absolute;
+      right: 0;
+      top: 4px;
+      width: 82px;
+      height: auto;
+      opacity: 0.9;
+      pointer-events: none;
+      filter: drop-shadow(0 0 10px rgba(204, 255, 0, 0.35));
+    }
+
+    /* H2：酸性荧光左块 + 暗紫渐变实验横栏 */
+    .markdown-section h2 {
+      font-family: var(--font-acid);
+      font-size: 1.38em;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin: 2.25em 0 0.85em;
+      padding: 9px 16px;
+      border-left: 5px solid var(--acid-lime);
+      border-bottom: 1px solid rgba(204, 255, 0, 0.22);
+      border-radius: 0 10px 10px 0;
+      background: linear-gradient(90deg, rgba(204, 255, 0, 0.13) 0%, rgba(138, 43, 255, 0.12) 48%, transparent 100%);
+      box-shadow: -4px 0 16px rgba(204, 255, 0, 0.12);
+    }
+
+    /* H3：激光青垂直标尺 */
+    .markdown-section h3 {
+      font-family: var(--font-display);
+      font-size: 1.15em;
+      font-weight: 700;
+      color: #F4F7FF;
+      margin: 1.65em 0 0.65em;
+      padding-left: 12px;
+      border-left: 3px solid var(--acid-cyan);
+    }
+
+    .markdown-section h4 {
+      font-family: var(--font-mono);
+      font-size: 1em;
+      font-weight: 700;
+      color: var(--acid-lime);
+      margin: 1.35em 0 0.5em;
+    }
+
+    /* 正文链接 */
+    .markdown-section a {
+      color: var(--acid-cyan);
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: rgba(0, 240, 255, 0.45);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      transition: color 0.15s ease, background 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .markdown-section a:hover {
+      color: #050508;
+      background: var(--acid-lime);
+      text-decoration-color: var(--acid-lime);
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+
+    .markdown-section ul > li::marker,
+    .markdown-section ol > li::marker {
+      color: var(--acid-lime);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    /* 章节元信息酸性数据条 */
+    .chapter-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: linear-gradient(90deg, rgba(16, 14, 28, 0.94), rgba(9, 9, 16, 0.85));
+      border: 1px solid rgba(204, 255, 0, 0.28);
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      padding: 9px 15px;
+      margin: 8px 0 26px;
+    }
+
+    .chapter-meta-bar strong {
+      color: var(--acid-lime);
+      font-family: var(--font-mono);
+    }
+
+    .chapter-meta-bar a {
+      color: #050508 !important;
+      background: var(--acid-lime);
+      padding: 3px 11px;
+      border-radius: 999px;
+      text-decoration: none !important;
+      font-weight: 800;
+      transition: transform 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    .chapter-meta-bar a:hover {
+      background: #E2FF66 !important;
+      color: #050508 !important;
+      box-shadow: 0 0 14px rgba(204, 255, 0, 0.55);
+      padding: 3px 11px;
+    }
+
+    /* 引用块：紫外霓虹酸性提示舱 */
+    .markdown-section blockquote {
+      position: relative;
+      margin: 22px 0;
+      padding: 16px 20px 16px 22px;
+      background: linear-gradient(105deg, rgba(138, 43, 255, 0.16) 0%, rgba(12, 11, 20, 0.9) 62%, rgba(255, 31, 143, 0.08) 100%);
+      color: var(--ink);
+      border: 1px solid rgba(180, 76, 255, 0.36);
+      border-left: 4px solid var(--acid-lime);
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .markdown-section blockquote p {
+      margin: 4px 0;
+      color: #EFF2FA;
+    }
+
+    /* ========================= 表格：暗黑酸性数据矩阵 ========================= */
+    .acid-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 24px 0;
+      border: 1px solid rgba(204, 255, 0, 0.28);
+      border-radius: 13px;
+      background: #0A0A12;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 20px rgba(138, 43, 255, 0.1);
+    }
+
+    .markdown-section table {
+      display: table !important;
+      width: 100% !important;
+      min-width: 100%;
+      border-collapse: collapse;
+      margin: 0 !important;
+      font-size: 13.8px;
+      background: transparent;
+      border: none;
+    }
+
+    .markdown-section > table {
+      margin: 24px 0 !important;
+      border: 1px solid rgba(204, 255, 0, 0.28);
+      border-radius: 12px;
+      background: #0A0A12;
+    }
+
+    .markdown-section table thead tr {
+      background: linear-gradient(90deg, rgba(204, 255, 0, 0.15) 0%, rgba(138, 43, 255, 0.16) 100%);
+    }
+
+    .markdown-section table th {
+      color: var(--acid-lime);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.8px;
+      letter-spacing: 0.04em;
+      border: none;
+      border-bottom: 1.5px solid rgba(204, 255, 0, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 12px 14px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .markdown-section table th:last-child,
+    .markdown-section table td:last-child {
+      border-right: none;
+    }
+
+    .markdown-section table td {
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 10px 14px;
+      vertical-align: top;
+      color: var(--ink);
+      background: transparent !important;
+    }
+
+    .markdown-section table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .markdown-section table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .markdown-section table tbody tr:hover {
+      background: rgba(204, 255, 0, 0.06);
+    }
+
+    /* ========================= 代码块：纯黑激光霓虹终端 ========================= */
+    .markdown-section pre {
+      position: relative;
+      background: var(--bg-code) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-top: 2.5px solid var(--acid-lime) !important;
+      border-radius: 12px !important;
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(138, 43, 255, 0.12) !important;
+      padding: 18px 20px !important;
+      overflow-x: auto;
+      margin: 22px 0 !important;
+    }
+
+    .markdown-section pre::after {
+      color: var(--acid-lime) !important;
+      opacity: 0.7;
+      font-family: var(--font-mono) !important;
+      font-size: 10.5px !important;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      right: 92px !important;
+      top: 11px !important;
+    }
+
+    .markdown-section pre > code {
+      font-family: var(--font-mono) !important;
+      font-size: 13.4px !important;
+      line-height: 1.65 !important;
+      color: #EDF2FC !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+
+    /* Prism 酸性霓虹高对比语法配色 */
+    .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #67728E; font-style: italic; }
+    .token.keyword, .token.operator { color: #FF409C; font-weight: 600; }
+    .token.string, .token.char { color: #CCFF00; }
+    .token.number, .token.boolean { color: #FFE159; }
+    .token.function, .token.class-name { color: #00F0FF; }
+    .token.punctuation { color: #B0BBD4; }
+    .token.builtin { color: #C084FC; }
+    .token.property, .token.constant { color: #84F5FF; }
+
+    /* 行内代码 */
+    .markdown-section :not(pre) > code {
+      font-family: var(--font-mono);
+      background: rgba(138, 43, 255, 0.18);
+      color: #DBFF5C;
+      border: 1px solid rgba(204, 255, 0, 0.28);
+      border-radius: 5px;
+      padding: 1.5px 6px;
+      font-size: 0.87em;
+      font-weight: 500;
+    }
+
+    /* 一键复制代码按钮 */
+    .docsify-copy-code-button {
+      background: #12101D !important;
+      color: var(--acid-lime) !important;
+      font-family: var(--font-mono) !important;
+      font-weight: 700 !important;
+      font-size: 11px !important;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(204, 255, 0, 0.48) !important;
+      border-radius: 999px !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
+      top: 10px !important;
+      right: 10px !important;
+      padding: 4px 12px !important;
+      opacity: 0.95 !important;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.18s ease !important;
+    }
+
+    .docsify-copy-code-button:hover {
+      background: var(--acid-lime) !important;
+      color: #050508 !important;
+      box-shadow: 0 0 16px rgba(204, 255, 0, 0.55) !important;
+    }
+
+    /* ========================= KaTeX 酸性激光角标公式舱 ========================= */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      background:
+        linear-gradient(var(--acid-lime), var(--acid-lime)) 0 0 / 12px 2px no-repeat,
+        linear-gradient(var(--acid-lime), var(--acid-lime)) 0 0 / 2px 12px no-repeat,
+        linear-gradient(var(--acid-cyan), var(--acid-cyan)) 100% 0 / 12px 2px no-repeat,
+        linear-gradient(var(--acid-cyan), var(--acid-cyan)) 100% 0 / 2px 12px no-repeat,
+        linear-gradient(var(--acid-magenta), var(--acid-magenta)) 0 100% / 12px 2px no-repeat,
+        linear-gradient(var(--acid-magenta), var(--acid-magenta)) 0 100% / 2px 12px no-repeat,
+        linear-gradient(var(--acid-lime), var(--acid-lime)) 100% 100% / 12px 2px no-repeat,
+        linear-gradient(var(--acid-lime), var(--acid-lime)) 100% 100% / 2px 12px no-repeat,
+        radial-gradient(rgba(138, 43, 255, 0.18) 1px, transparent 1px),
+        var(--bg-math);
+      background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 18px 18px, 100% 100%;
+      border: 1px solid rgba(180, 76, 255, 0.28);
+      border-radius: 6px;
+      padding: 18px 22px;
+      margin: 20px 0 !important;
+      box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .katex {
+      font-size: 1.05em;
+      color: #FFFFFF;
+    }
+
+    .katex-inline-wrap {
+      padding: 0 2px;
+    }
+
+    /* ========================= 分页栏：双联酸性切换卡片 ========================= */
+    .docsify-pagination-container {
+      border-top: 1px solid rgba(204, 255, 0, 0.28) !important;
+      margin-top: 54px !important;
+      padding-top: 24px !important;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pagination-item {
+      background: linear-gradient(155deg, #12101F 0%, #090910 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 13px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      padding: 14px 18px;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pagination-item:hover {
+      border-color: var(--acid-lime);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(204, 255, 0, 0.22);
+    }
+
+    .pagination-item a {
+      text-decoration: none !important;
+      background: transparent !important;
+      color: #FFFFFF !important;
+      padding: 0 !important;
+    }
+
+    .pagination-item-label,
+    .pagination-item-label * {
+      color: var(--acid-lime) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 11.2px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.08em;
+      opacity: 1 !important;
+    }
+
+    .pagination-item-title,
+    .pagination-item-subtitle {
+      color: #FFFFFF !important;
+      font-family: var(--font-acid) !important;
+      font-weight: 700 !important;
+      font-size: 15px !important;
+      margin-top: 5px;
+      opacity: 1 !important;
+    }
+
+    /* ========================= 回到顶部按钮 ========================= */
+    #back-to-top {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(204, 255, 0, 0.55);
+      background: rgba(8, 8, 14, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--acid-lime);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: transform 0.16s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #back-to-top:hover {
+      background: var(--acid-lime);
+      color: #050508;
+      transform: translateY(-3px);
+      box-shadow: 0 0 22px rgba(204, 255, 0, 0.6);
+    }
+
+    /* ========================= 移动端与窄屏适配 ========================= */
+    @media (max-width: 1120px) {
+      .acid-hero-orb {
+        width: 178px;
+        height: 178px;
+        top: auto;
+        bottom: 50px;
+        right: -14px;
+        opacity: 0.92;
+      }
+      .acid-hero-star {
+        width: 50px;
+        height: 50px;
+        top: 44px;
+        bottom: auto;
+        right: 16px;
+      }
+      .acid-hero-decor {
+        max-width: 82%;
+      }
+      .acid-hero-title {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --sidebar-width: 280px;
+      }
+      .content {
+        left: 0 !important;
+        padding-top: 46px;
+      }
+      .sidebar-toggle {
+        left: 12px !important;
+        top: 12px !important;
+      }
+      body.close .sidebar-toggle {
+        left: 12px !important;
+      }
+      .markdown-section {
+        padding: 18px 16px 68px;
+      }
+      .acid-hero {
+        padding: 54px 20px 20px;
+      }
+      .acid-hero-title {
+        font-size: 1.72em !important;
+      }
+      .acid-hero-orb {
+        width: 150px;
+        height: 150px;
+        opacity: 0.45;
+      }
+      .acid-h1-sigil {
+        display: none;
+      }
+      .markdown-section h1 {
+        padding-right: 0;
+      }
+      .docsify-pagination-container {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-progress-bar"></div>
+  <div id="app">INITIALIZING ACID QUANT BOOK...</div>
+  <button id="back-to-top" title="回到顶部" aria-label="回到顶部">▲</button>
+
+  <!-- KaTeX 核心 -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    /**
+     * 三段式 KaTeX 渲染插件：
+     * beforeEach 占位保护 -> Marked 解析 -> afterEach 渲染替换
+     */
+    function katexProtectAndRenderPlugin(hook, vm) {
+      let mathStore = [];
+
+      function renderMathSafe(tex, displayMode) {
+        const cleaned = tex.trim();
+        if (!window.katex || !cleaned) {
+          return displayMode ? "$$" + tex + "$$" : "$" + tex + "$";
+        }
+        try {
+          const html = window.katex.renderToString(cleaned, {
+            displayMode: displayMode,
+            throwOnError: false,
+            strict: "ignore",
+            trust: true
+          });
+          return displayMode ? html : '<span class="katex-inline-wrap">' + html + '</span>';
+        } catch (err) {
+          return displayMode ? "$$" + tex + "$$" : "$" + tex + "$";
+        }
+      }
+
+      hook.beforeEach(function (content) {
+        mathStore = [];
+        const codeStore = [];
+
+        let s = content.replace(/```[\s\S]*?```/g, function (match) {
+          const id = codeStore.length;
+          codeStore.push(match);
+          return "@@DOCSIFY_CODE_BLOCK_" + id + "@@";
+        });
+
+        s = s.replace(/`[^`\n]+`/g, function (match) {
+          const id = codeStore.length;
+          codeStore.push(match);
+          return "@@DOCSIFY_CODE_BLOCK_" + id + "@@";
+        });
+
+        s = s.replace(/\\\$/g, "@@DOCSIFY_ESCAPED_DOLLAR@@");
+
+        s = s.replace(/\$\$([\s\S]*?)\$\$/g, function (match, tex) {
+          const id = mathStore.length;
+          const restoredTex = tex.replace(/@@DOCSIFY_ESCAPED_DOLLAR@@/g, "\\$");
+          mathStore.push({ tex: restoredTex, display: true });
+          return "\n\n@@DOCSIFY_MATH_TOKEN_" + id + "@@\n\n";
+        });
+
+        s = s.replace(/\$([^\$\n]+?)\$/g, function (match, tex) {
+          if (/^\s|\s$/.test(tex)) return match;
+          if (/^\d+(\.\d+)?\/[a-zA-Z]+/.test(tex)) return match;
+          const id = mathStore.length;
+          const restoredTex = tex.replace(/@@DOCSIFY_ESCAPED_DOLLAR@@/g, "\\$");
+          mathStore.push({ tex: restoredTex, display: false });
+          return "@@DOCSIFY_MATH_TOKEN_" + id + "@@";
+        });
+
+        s = s.replace(/@@DOCSIFY_ESCAPED_DOLLAR@@/g, "\\$");
+        s = s.replace(/@@DOCSIFY_CODE_BLOCK_(\d+)@@/g, function (match, id) {
+          return codeStore[Number(id)];
+        });
+
+        return s;
+      });
+
+      hook.afterEach(function (html, next) {
+        let out = html.replace(/<p>\s*@@DOCSIFY_MATH_TOKEN_(\d+)@@\s*<\/p>/g, function (match, id) {
+          const item = mathStore[Number(id)];
+          return item ? renderMathSafe(item.tex, item.display) : match;
+        });
+        out = out.replace(/@@DOCSIFY_MATH_TOKEN_(\d+)@@/g, function (match, id) {
+          const item = mathStore[Number(id)];
+          return item ? renderMathSafe(item.tex, item.display) : match;
+        });
+        next(out);
+      });
+    }
+
+    /**
+     * 酸性设计交互增强插件：
+     * - 章节字数与阅读时长栏
+     * - 首页 Hero 跑马灯、液态铬球体 SVG、旋转星芒 SVG、底部条形码 SVG 与鼠标追光
+     * - 章节 H1 轨道徽章 SVG、侧栏旋转星芒 SVG、响应式表格容器与章节高亮
+     */
+    function acidBookPlugin(hook, vm) {
+      function isHomePath(path) {
+        return path === "/" || path === "/HOME" || path === "/README";
+      }
+
+      hook.afterEach(function (html, next) {
+        if (isHomePath(vm.route.path)) {
+          next(html);
+          return;
+        }
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        const text = (tmp.innerText || tmp.textContent || "").trim();
+        const cnChars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+        const enWords = (text.replace(/[\u4e00-\u9fff]/g, " ").match(/[a-zA-Z0-9_]+/g) || []).length;
+        const total = cnChars + enWords;
+        const minutes = Math.max(1, Math.round(total / 420));
+
+        const metaHtml =
+          '<div class="chapter-meta-bar">' +
+          '<span>✦ 约 <strong>' + total.toLocaleString() + '</strong> 字</span>' +
+          '<span>⚡ 预计阅读 <strong>' + minutes + '</strong> 分钟</span>' +
+          '<span><a href="full_book/btc_quant_trading_book.md" download="btc_quant_trading_book.md">↓ 下载全书 .md</a></span>' +
+          '</div>';
+
+        const h1Match = html.match(/<\/h1>/i);
+        if (h1Match) {
+          const idx = html.indexOf(h1Match[0]) + h1Match[0].length;
+          html = html.slice(0, idx) + metaHtml + html.slice(idx);
+        } else {
+          html = metaHtml + html;
+        }
+        next(html);
+      });
+
+      hook.doneEach(function () {
+        // 1. 侧栏铭牌旋转星芒 SVG
+        const brandLink = document.querySelector(".sidebar .app-name-link");
+        if (brandLink && !brandLink.querySelector(".acid-brand-star")) {
+          const brandStar = document.createElement("img");
+          brandStar.src = "assets/acid-starburst.svg";
+          brandStar.alt = "";
+          brandStar.className = "acid-brand-star";
+          brandStar.setAttribute("aria-hidden", "true");
+          brandLink.appendChild(brandStar);
+        }
+
+        // 2. 首页 Hero 视觉层与追光交互
+        const hero = document.querySelector(".acid-hero");
+        if (hero && !hero.dataset.acidHydrated) {
+          hero.dataset.acidHydrated = "1";
+
+          const marquee = document.createElement("div");
+          marquee.className = "acid-marquee-bar";
+          marquee.setAttribute("aria-hidden", "true");
+          const tickerText = "✦ BTC QUANT BOOK ✦ ACID EDITION 2026 ✦ KELLY CRITERION ✦ ORDERFLOW ALPHA ✦ GEX GAMMA ✦ KATEX EQUATIONS ✦ PYTHON BACKTEST ";
+          marquee.innerHTML =
+            '<div class="acid-marquee-track">' +
+            '<span>' + tickerText + '</span>' +
+            '<span>' + tickerText + '</span>' +
+            '</div>';
+          hero.insertBefore(marquee, hero.firstChild);
+
+          const orb = document.createElement("img");
+          orb.src = "assets/acid-chrome-orb.svg";
+          orb.alt = "";
+          orb.className = "acid-hero-orb";
+          orb.setAttribute("aria-hidden", "true");
+          hero.appendChild(orb);
+
+          const star = document.createElement("img");
+          star.src = "assets/acid-starburst.svg";
+          star.alt = "";
+          star.className = "acid-hero-star";
+          star.setAttribute("aria-hidden", "true");
+          hero.appendChild(star);
+
+          const barcodeWrap = document.createElement("div");
+          barcodeWrap.className = "acid-hero-barcode";
+          barcodeWrap.setAttribute("aria-hidden", "true");
+          barcodeWrap.innerHTML = '<img src="assets/acid-barcode-strip.svg" alt="" />';
+          hero.appendChild(barcodeWrap);
+
+          hero.addEventListener("pointermove", function (e) {
+            const rect = hero.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            hero.style.setProperty("--mx", x.toFixed(1) + "%");
+            hero.style.setProperty("--my", y.toFixed(1) + "%");
+          });
+        }
+
+        // 3. 章节页 H1 轨道徽章 SVG
+        if (!isHomePath(vm.route.path)) {
+          const h1 = document.querySelector(".markdown-section > h1");
+          if (h1 && !h1.querySelector(".acid-h1-sigil")) {
+            const sigil = document.createElement("img");
+            sigil.src = "assets/acid-sigil-badge.svg";
+            sigil.alt = "";
+            sigil.className = "acid-h1-sigil";
+            sigil.setAttribute("aria-hidden", "true");
+            h1.appendChild(sigil);
+          }
+        }
+
+        // 4. 表格自适应横向滚动容器
+        const tables = document.querySelectorAll(".markdown-section table");
+        tables.forEach(function (tbl) {
+          if (tbl.parentElement && tbl.parentElement.classList.contains("acid-table-wrap")) return;
+          const wrap = document.createElement("div");
+          wrap.className = "acid-table-wrap";
+          tbl.parentNode.insertBefore(wrap, tbl);
+          wrap.appendChild(tbl);
+        });
+
+        // 5. 当前页面/章节侧栏高亮
+        document.querySelectorAll(".sidebar-nav li.acid-chapter-active").forEach(function (el) {
+          el.classList.remove("acid-chapter-active");
+        });
+        const rawPath = (vm.route.path || "/").replace(/\/$/, "");
+        const currentPath = rawPath === "" || rawPath === "/HOME" || rawPath === "/README" ? "" : rawPath.replace(/^\//, "").replace(/\.md$/, "");
+        const links = document.querySelectorAll(".sidebar-nav > ul > li > a");
+        if (!document.querySelector(".sidebar-nav li.active")) {
+          links.forEach(function (a) {
+            const rawHref = (a.getAttribute("href") || "").split("?")[0].replace(/^#/, "").replace(/\/$/, "");
+            const href = rawHref === "" ? "" : rawHref.replace(/^\//, "").replace(/\.md$/, "");
+            if (href === currentPath && a.parentElement) {
+              a.parentElement.classList.add("acid-chapter-active");
+            }
+          });
+        }
+      });
+    }
+
+    window.$docsify = {
+      name: "BTC 量化交易认知教材",
+      repo: "",
+      loadSidebar: true,
+      auto2top: true,
+      subMaxLevel: 0,
+      relativePath: false,
+      homepage: "HOME.md",
+      notFoundPage: "_404.md",
+      alias: {
+        "/.*/_sidebar.md": "/_sidebar.md"
+      },
+      sidebarDisplayLevel: 1,
+      search: {
+        maxAge: 86400000,
+        paths: "auto",
+        placeholder: "🔍 搜索章节、公式、术语...",
+        noData: "未找到匹配内容",
+        depth: 4,
+        hideOtherSidebarContent: false
+      },
+      copyCode: {
+        buttonText: "COPY CODE",
+        errorText: "FAILED",
+        successText: "COPIED!"
+      },
+      pagination: {
+        previousText: "PREV",
+        nextText: "NEXT",
+        crossChapter: true,
+        crossChapterText: false
+      },
+      plugins: [katexProtectAndRenderPlugin, acidBookPlugin]
+    };
+
+    // 顶部酸性进度条 + 回到顶部按钮
+    (function () {
+      const bar = document.getElementById("reading-progress-bar");
+      const btn = document.getElementById("back-to-top");
+
+      window.addEventListener("scroll", function () {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+        btn.style.display = scrollTop > 300 ? "flex" : "none";
+      }, { passive: true });
+
+      btn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+
+  <!-- Docsify 核心与插件 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-pagination@2/dist/docsify-pagination.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse/dist/docsify-sidebar-collapse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.js"></script>
+</body>
+</html>
