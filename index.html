@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
+  <meta name="description" content="BTC 短线与波段合约量化交易认知教材：按实战重要性倒排的硬核数理体系" />
+  <title>BTC 短线与波段合约量化交易认知教材</title>
+
+  <!-- Docsify Vue 主题 (清爽护眼 Datawhale 风格) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css" />
+  <!-- 侧栏折叠样式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse/dist/sidebar.min.css" />
+  <!-- KaTeX 公式样式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+
+  <style>
+    :root {
+      --theme-color: #2563eb;
+      --theme-color-soft: #eff6ff;
+      --text-color: #1f2937;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --bg-sidebar: #f8fafc;
+      --code-bg: #f1f5f9;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-color);
+      background-color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部阅读进度条 */
+    #reading-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #06b6d4);
+      z-index: 9999;
+      transition: width 0.08s linear;
+    }
+
+    /* 侧栏样式优化 */
+    .sidebar {
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+    .sidebar .app-name-link {
+      font-weight: 700;
+      font-size: 16px;
+      color: #0f172a;
+      line-height: 1.4;
+      display: inline-block;
+      padding: 0 12px;
+    }
+    .sidebar-nav > ul > li > p > strong {
+      color: #0f172a;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+    .sidebar ul li a {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.65;
+      transition: color 0.15s ease;
+    }
+    .sidebar ul li a:hover {
+      color: var(--theme-color);
+      text-decoration: none;
+    }
+    .sidebar ul li.active > a {
+      color: var(--theme-color);
+      font-weight: 600;
+      border-right: 3px solid var(--theme-color);
+      background: var(--theme-color-soft);
+    }
+
+    /* 正文排版优化 */
+    .markdown-section {
+      max-width: 920px;
+      padding: 28px 40px 64px;
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: var(--text-color);
+    }
+    @media (max-width: 768px) {
+      .markdown-section {
+        padding: 20px 18px 48px;
+      }
+    }
+    .markdown-section h1 {
+      font-size: 1.9em;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.35em;
+      margin-top: 0.6em;
+    }
+    .markdown-section h2 {
+      font-size: 1.4em;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 1.8em;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .markdown-section h3 {
+      font-size: 1.15em;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 1.4em;
+    }
+    .markdown-section blockquote {
+      border-left: 4px solid var(--theme-color);
+      background: var(--theme-color-soft);
+      color: #1e3a8a;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+    }
+    .markdown-section blockquote p {
+      margin: 4px 0;
+      font-weight: 400;
+    }
+
+    /* 表格美观 */
+    .markdown-section table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 14px;
+    }
+    .markdown-section table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .markdown-section table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      vertical-align: top;
+    }
+    .markdown-section table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* 代码块 */
+    .markdown-section pre {
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+    }
+    .markdown-section pre > code {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      background: transparent;
+    }
+    .markdown-section code {
+      color: #0f172a;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    /* KaTeX 块级公式横向滚动防溢出 */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0 !important;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+    .katex-inline-wrap {
+      padding: 0 1px;
+    }
+
+    /* 章节字数与预计阅读时间信息栏 */
+    .chapter-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 14px;
+      margin: 8px 0 22px;
+    }
+    .chapter-meta-bar span strong {
+      color: #334155;
+    }
+
+    /* 搜索框美化 */
+    .search {
+      border-bottom: 1px solid var(--border-color) !important;
+      margin-bottom: 10px !important;
+    }
+    .search input {
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .search input:focus {
+      border-color: var(--theme-color);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    /* 分页栏 */
+    .docsify-pagination-container {
+      border-top: 1px solid var(--border-color);
+      margin-top: 40px;
+      padding-top: 18px;
+    }
+    .pagination-item-label {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .pagination-item-title {
+      color: var(--theme-color);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* 回到顶部按钮 */
+    #back-to-top {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: #334155;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: all 0.2s ease;
+    }
+    #back-to-top:hover {
+      background: var(--theme-color);
+      color: #ffffff;
+      border-color: var(--theme-color);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-progress-bar"></div>
+  <div id="app">正在加载教材内容...</div>
+  <button id="back-to-top" title="回到顶部" aria-label="回到顶部">↑</button>
+
+  <!-- 先加载 KaTeX，确保插件执行时可用 -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    /**
+     * 自定义 KaTeX 插件：
+     * 采用 beforeEach 占位保护 -> Marked 解析 -> afterEach 渲染替换 的三段式管线，
+     * 彻底解决 Marked 误吞 LaTeX 中下划线 _ / 星号 *、中文紧邻 $ 以及多行 $$...$$ 公式渲染问题。
+     */
+    function katexProtectAndRenderPlugin(hook, vm) {
+      let mathStore = [];
+
+      function renderMathSafe(tex, displayMode) {
+        const cleaned = tex.trim();
+        if (!window.katex || !cleaned) {
+          return displayMode ? "$$" + tex + "$$" : "$" + tex + "$";
+        }
+        try {
+          const html = window.katex.renderToString(cleaned, {
+            displayMode: displayMode,
+            throwOnError: false,
+            strict: "ignore",
+            trust: true
+          });
+          return displayMode ? html : '<span class="katex-inline-wrap">' + html + '</span>';
+        } catch (err) {
+          console.warn("KaTeX render warning:", err, cleaned);
+          return displayMode ? "$$" + tex + "$$" : "$" + tex + "$";
+        }
+      }
+
+      hook.beforeEach(function (content) {
+        mathStore = [];
+        const codeStore = [];
+
+        // 1. 先保护 fenced code blocks (```...```)
+        let s = content.replace(/```[\s\S]*?```/g, function (match) {
+          const id = codeStore.length;
+          codeStore.push(match);
+          return "@@DOCSIFY_CODE_BLOCK_" + id + "@@";
+        });
+
+        // 2. 保护 inline code (`...`)
+        s = s.replace(/`[^`
+]+`/g, function (match) {
+          const id = codeStore.length;
+          codeStore.push(match);
+          return "@@DOCSIFY_CODE_BLOCK_" + id + "@@";
+        });
+
+        // 3. 保护转义美元符号 \$
+        s = s.replace(/\\$/g, "@@DOCSIFY_ESCAPED_DOLLAR@@");
+
+        // 4. 提取块级公式 $$...$$（支持多行）
+        s = s.replace(/\$\$([\s\S]*?)\$\$/g, function (match, tex) {
+          const id = mathStore.length;
+          mathStore.push({ tex: tex, display: true });
+          return "
+
+@@DOCSIFY_MATH_TOKEN_" + id + "@@
+
+";
+        });
+
+        // 5. 提取行内公式 $...$（兼容中文紧邻 $，避开 $0.05/kWh 等纯货币写法）
+        s = s.replace(/\$([^\$
+]+?)\$/g, function (match, tex) {
+          // 跳过形如 $0.02/kWh ... $ 误配或两端为空白的情况
+          if (/^\s|\s$/.test(tex)) return match;
+          if (/^\d+(\.\d+)?\/[a-zA-Z]+/.test(tex)) return match;
+          const id = mathStore.length;
+          mathStore.push({ tex: tex, display: false });
+          return "@@DOCSIFY_MATH_TOKEN_" + id + "@@";
+        });
+
+        // 6. 还原转义美元符号为字面量 $
+        s = s.replace(/@@DOCSIFY_ESCAPED_DOLLAR@@/g, "\$");
+
+        // 7. 还原代码块
+        s = s.replace(/@@DOCSIFY_CODE_BLOCK_(\d+)@@/g, function (match, id) {
+          return codeStore[Number(id)];
+        });
+
+        return s;
+      });
+
+      hook.afterEach(function (html, next) {
+        let out = html.replace(/<p>\s*@@DOCSIFY_MATH_TOKEN_(\d+)@@\s*<\/p>/g, function (match, id) {
+          const item = mathStore[Number(id)];
+          if (!item) return match;
+          return renderMathSafe(item.tex, item.display);
+        });
+        out = out.replace(/@@DOCSIFY_MATH_TOKEN_(\d+)@@/g, function (match, id) {
+          const item = mathStore[Number(id)];
+          if (!item) return match;
+          return renderMathSafe(item.tex, item.display);
+        });
+        next(out);
+      });
+    }
+
+    /**
+     * 字数与预计阅读时间统计插件
+     */
+    function wordCountPlugin(hook, vm) {
+      hook.afterEach(function (html, next) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        const text = (tmp.innerText || tmp.textContent || "").trim();
+        const cnChars = (text.match(/[一-鿿]/g) || []).length;
+        const enWords = (text.replace(/[一-鿿]/g, " ").match(/[a-zA-Z0-9_]+/g) || []).length;
+        const total = cnChars + enWords;
+        const minutes = Math.max(1, Math.round(total / 420));
+
+        const metaHtml =
+          '<div class="chapter-meta-bar">' +
+          '<span>📄 约 <strong>' + total.toLocaleString() + '</strong> 字（汉字 ' + cnChars.toLocaleString() + '）</span>' +
+          '<span>⏱️ 预计阅读 <strong>' + minutes + '</strong> 分钟</span>' +
+          '<span><a href="full_book/BTC_短线与波段合约量化交易认知教材.md" download style="color:#2563eb;text-decoration:none;">📥 下载全书 .md</a></span>' +
+          '</div>';
+
+        const h1Match = html.match(/<\/h1>/i);
+        if (h1Match) {
+          const idx = html.indexOf(h1Match[0]) + h1Match[0].length;
+          html = html.slice(0, idx) + metaHtml + html.slice(idx);
+        } else {
+          html = metaHtml + html;
+        }
+        next(html);
+      });
+    }
+
+    window.$docsify = {
+      name: "BTC 量化交易认知教材",
+      repo: "",
+      loadSidebar: true,
+      auto2top: true,
+      subMaxLevel: 3,
+      relativePath: true,
+      homepage: "README.md",
+      sidebarDisplayLevel: 1,
+      search: {
+        maxAge: 86400000,
+        paths: "auto",
+        placeholder: "搜索章节、公式、术语...",
+        noData: "未找到匹配内容",
+        depth: 4,
+        hideOtherSidebarContent: false
+      },
+      copyCode: {
+        buttonText: "复制代码",
+        errorText: "复制失败",
+        successText: "已复制"
+      },
+      pagination: {
+        previousText: "上一章",
+        nextText: "下一章",
+        crossChapter: true,
+        crossChapterText: true
+      },
+      plugins: [katexProtectAndRenderPlugin, wordCountPlugin]
+    };
+
+    // 阅读进度条 + 回到顶部按钮交互
+    (function () {
+      const bar = document.getElementById("reading-progress-bar");
+      const btn = document.getElementById("back-to-top");
+
+      window.addEventListener("scroll", function () {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+        btn.style.display = scrollTop > 320 ? "flex" : "none";
+      }, { passive: true });
+
+      btn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+
+  <!-- Docsify 核心 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+  <!-- 搜索插件 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <!-- 一键复制代码 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
+  <!-- 上一章 / 下一章 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify-pagination@2/dist/docsify-pagination.min.js"></script>
+  <!-- 侧栏折叠 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse/dist/docsify-sidebar-collapse.min.js"></script>
+  <!-- 代码高亮 -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.min.js"></script>
+</body>
+</html>
