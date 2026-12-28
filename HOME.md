@@ -1,7 +1,7 @@
 <div class="acid-hero">
   <div class="acid-hero-decor">
-    <span class="acid-pill acid-lime">公开正式版 · 2026</span>
-    <span class="acid-pill acid-magenta">硬核数理</span>
+    <span class="acid-pill acid-lime">教科书扩写正式版 · 2026</span>
+    <span class="acid-pill acid-magenta">57 万字深度精讲</span>
     <span class="acid-pill acid-cyan">可直接编码落地</span>
     <span class="acid-pill acid-violet">KaTeX 高清公式</span>
   </div>
@@ -21,16 +21,16 @@
     <div class="acid-stat-label">完整七段式实战体例</div>
   </div>
   <div class="acid-stat acid-stat-magenta">
-    <div class="acid-stat-num">197+</div>
+    <div class="acid-stat-num">369</div>
     <div class="acid-stat-label">块级 LaTeX 数学推导</div>
   </div>
   <div class="acid-stat acid-stat-cyan">
-    <div class="acid-stat-num">1,416+</div>
+    <div class="acid-stat-num">7,340+</div>
     <div class="acid-stat-label">行内公式精确渲染</div>
   </div>
   <div class="acid-stat acid-stat-violet">
-    <div class="acid-stat-num">Python</div>
-    <div class="acid-stat-label">可迁移回测与校验代码</div>
+    <div class="acid-stat-num">46 组 Python</div>
+    <div class="acid-stat-label">92 个可迁移回测与校验函数</div>
   </div>
 </div>
 
