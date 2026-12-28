@@ -120,6 +120,7 @@
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
     }
 
     body {
@@ -181,7 +182,14 @@
 
     /* ========================= 侧栏 (酸性工业导航甲板) ========================= */
     .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
       width: var(--sidebar-width) !important;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 900;
       background:
         radial-gradient(circle at 0% 0%, rgba(138, 43, 255, 0.14), transparent 42%),
         radial-gradient(circle at 100% 100%, rgba(204, 255, 0, 0.06), transparent 45%),
@@ -190,20 +198,37 @@
       padding: 16px 14px 40px;
       box-shadow: 8px 0 32px rgba(0, 0, 0, 0.65);
       color: var(--ink);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body.close .sidebar {
-      transform: translateX(calc(-1 * var(--sidebar-width)));
+    @media (min-width: 901px) {
+      body.close .sidebar {
+        transform: translateX(calc(-1 * var(--sidebar-width)));
+      }
+      .content {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: var(--sidebar-width);
+        padding-top: 8px;
+        background: transparent;
+        transition: left 0.25s ease;
+      }
+      body.close .content {
+        left: 0;
+      }
     }
 
     .content {
-      left: var(--sidebar-width);
       padding-top: 8px;
       background: transparent;
     }
 
-    body.close .content {
-      left: 0;
+    /* 移动端磨砂顶栏与抽屉遮罩（桌面端隐藏） */
+    #acid-mobile-topbar,
+    #acid-mobile-backdrop {
+      display: none;
     }
 
     /* 侧栏品牌铬金酸性铭牌 */
@@ -1265,8 +1290,10 @@
 
     /* ========================= KaTeX 酸性激光角标公式舱 ========================= */
     .katex-display {
+      max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
       background:
         linear-gradient(var(--acid-lime), var(--acid-lime)) 0 0 / 12px 2px no-repeat,
         linear-gradient(var(--acid-lime), var(--acid-lime)) 0 0 / 2px 12px no-repeat,
@@ -1404,51 +1431,7 @@
       }
     }
 
-    @media (max-width: 768px) {
-      :root {
-        --sidebar-width: 280px;
-      }
-      .content {
-        left: 0 !important;
-        padding-top: 46px;
-      }
-      .sidebar-toggle {
-        left: 12px !important;
-        top: 12px !important;
-      }
-      body.close .sidebar-toggle {
-        left: 12px !important;
-      }
-      .markdown-section {
-        padding: 18px 16px 68px;
-      }
-      .acid-hero {
-        padding: 54px 20px 20px;
-      }
-      .acid-hero-title {
-        font-size: 1.72em !important;
-      }
-      .acid-hero-orb {
-        width: 150px;
-        height: 150px;
-        opacity: 0.45;
-      }
-      .acid-h1-sigil {
-        display: none;
-      }
-      .markdown-section h1 {
-        padding-right: 0;
-      }
-      .docsify-pagination-container {
-        flex-direction: column;
-      }
-      #acid-theme-toggle {
-        top: 12px;
-        right: 12px;
-        padding: 0 11px;
-        font-size: 11px;
-      }
-    }
+    /* 移动端响应式样式移至样式表末尾，确保优先于桌面及亮色主题样式生效 */
 
     /* ========================= 主题切换按钮 (DARK / LIGHT ACID) ========================= */
     #acid-theme-toggle {
@@ -2001,6 +1984,231 @@
       box-shadow: 3px 3px 0 #0B0B10;
     }
 
+    /* ========================= 移动端原生抽屉阅读体验 (<= 900px) ========================= */
+    @media (max-width: 900px) {
+      :root {
+        --sidebar-width: min(78vw, 300px);
+      }
+      /* 解除 Docsify <main> 的独立层叠上下文，确保抽屉与目录按钮永远位于遮罩和顶栏之上 */
+      main {
+        z-index: auto !important;
+        transform: none !important;
+      }
+      button.sidebar-pin {
+        display: none !important;
+      }
+      /* 顶部固定毛玻璃导航栏：pointer-events: none 确保绝不拦截左右按钮点击 */
+      #acid-mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 52px;
+        padding: 0 116px 0 96px;
+        background: rgba(6, 6, 12, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(204, 255, 0, 0.22);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.48);
+        pointer-events: none;
+        z-index: 950;
+      }
+      #acid-mobile-title {
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+      /* 半透明抽屉遮罩层（严格低于 .sidebar 1200 和 .sidebar-toggle 1250，高于顶栏 950 与主题按钮 1000） */
+      #acid-mobile-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 4, 8, 0.65);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.24s ease;
+        z-index: 1100;
+      }
+      body.close #acid-mobile-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      /* 手机端默认收起目录至左侧屏外，正文 100% 顶格全宽展示 */
+      .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: min(78vw, 300px) !important;
+        max-width: 300px !important;
+        padding: 18px 14px 48px !important;
+        transform: translateX(-108%) !important;
+        z-index: 1200 !important;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      /* Docsify 移动端约定：点击切换按钮后 body 添加 .close 表示展开抽屉 */
+      body.close {
+        overflow: hidden;
+      }
+      body.close .sidebar {
+        transform: translateX(0) !important;
+        box-shadow: 12px 0 42px rgba(0, 0, 0, 0.82) !important;
+      }
+      .content,
+      body.close .content {
+        position: relative !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        transform: none !important;
+        padding-top: 56px !important;
+      }
+      /* 左上角 [☰ 目录] 按钮（抽屉展开时自动滑至抽屉右侧变为 [✕] 关闭键） */
+      .sidebar-toggle {
+        position: fixed !important;
+        left: 12px !important;
+        top: 9px !important;
+        bottom: auto !important;
+        width: auto !important;
+        min-width: 72px !important;
+        height: 34px !important;
+        padding: 0 11px !important;
+        gap: 7px;
+        z-index: 1250 !important;
+        border-radius: 9px !important;
+        transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease !important;
+      }
+      .sidebar-toggle-button {
+        width: 15px !important;
+        flex-shrink: 0;
+      }
+      .sidebar-toggle::after {
+        content: "目录";
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--acid-lime);
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .sidebar-toggle:hover::after {
+        color: #050508;
+      }
+      body.close .sidebar-toggle {
+        left: calc(min(78vw, 300px) + 10px) !important;
+        min-width: 36px !important;
+        width: 36px !important;
+        padding: 0 !important;
+        gap: 0;
+      }
+      body.close .sidebar-toggle-button {
+        display: none !important;
+      }
+      body.close .sidebar-toggle::after {
+        content: "✕";
+        font-size: 16px;
+        font-weight: 700;
+      }
+      /* 右上角主题切换按钮贴合顶部导航栏 */
+      #acid-theme-toggle {
+        top: 9px !important;
+        right: 12px !important;
+        height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 11px !important;
+        z-index: 1000 !important;
+      }
+      /* 手机端正文排版、公式与表格阅读体验优化 */
+      .markdown-section {
+        padding: 14px 15px 72px !important;
+        font-size: 15.5px;
+        line-height: 1.82;
+      }
+      .markdown-section h1 {
+        font-size: 1.62em !important;
+        padding-right: 0;
+        line-height: 1.32;
+      }
+      .markdown-section h2 {
+        font-size: 1.3em !important;
+      }
+      .markdown-section h3 {
+        font-size: 1.12em !important;
+      }
+      .markdown-section pre {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .katex-display {
+        padding: 13px 12px !important;
+        margin: 14px 0 !important;
+      }
+      .katex-display .katex {
+        font-size: 0.94em;
+      }
+      .acid-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .chapter-meta-bar {
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 12px;
+      }
+      .acid-hero {
+        padding: 48px 18px 18px;
+      }
+      .acid-hero-title {
+        font-size: 1.68em !important;
+      }
+      .acid-hero-orb {
+        width: 140px;
+        height: 140px;
+        opacity: 0.42;
+      }
+      .acid-h1-sigil {
+        display: none;
+      }
+      .docsify-pagination-container {
+        flex-direction: column;
+      }
+      #back-to-top {
+        right: 14px;
+        bottom: 18px;
+      }
+      /* 亮色模式移动端顶栏与目录按钮适配 */
+      html[data-theme="light"] #acid-mobile-topbar {
+        background: rgba(248, 249, 253, 0.92);
+        border-bottom: 1.5px solid #0B0B10;
+        box-shadow: 0 4px 16px rgba(11, 11, 16, 0.08);
+      }
+      html[data-theme="light"] #acid-mobile-title {
+        color: #0B0B10;
+      }
+      html[data-theme="light"] .sidebar-toggle::after {
+        color: #0B0B10;
+      }
+      html[data-theme="light"] .sidebar-toggle:hover::after {
+        color: #0B0B10;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -2021,6 +2229,10 @@
     })();
   </script>
   <div id="reading-progress-bar"></div>
+  <header id="acid-mobile-topbar" aria-label="移动端顶部导航">
+    <span id="acid-mobile-title">BTC 量化交易认知教材</span>
+  </header>
+  <div id="acid-mobile-backdrop" aria-hidden="true"></div>
   <button id="acid-theme-toggle" type="button" title="切换暗色 / 亮色酸性风格" aria-label="切换暗色或亮色酸性风格">
     <span class="theme-dot" aria-hidden="true"></span>
     <span class="theme-label">LIGHT ACID</span>
@@ -2249,6 +2461,17 @@
             }
           });
         }
+
+        // 6. 同步移动端顶栏章节标题
+        const mobileTitleEl = document.getElementById("acid-mobile-title");
+        if (mobileTitleEl) {
+          if (isHomePath(vm.route.path)) {
+            mobileTitleEl.textContent = "BTC 量化交易认知教材";
+          } else {
+            const h1El = document.querySelector(".markdown-section > h1");
+            mobileTitleEl.textContent = h1El ? h1El.textContent.trim() : "BTC 量化交易认知教材";
+          }
+        }
       });
     }
 
@@ -2331,6 +2554,38 @@
 
       btn.addEventListener("click", function () {
         window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // 移动端侧栏抽屉闭环：点击遮罩关闭、点选目录项自动关闭、ESC 关闭、跨断点重置
+      const mobileBackdrop = document.getElementById("acid-mobile-backdrop");
+      function isMobileViewport() {
+        return window.innerWidth <= 900;
+      }
+      function closeMobileDrawer() {
+        if (isMobileViewport() && document.body.classList.contains("close")) {
+          document.body.classList.remove("close");
+        }
+      }
+      if (mobileBackdrop) {
+        mobileBackdrop.addEventListener("click", closeMobileDrawer);
+      }
+      document.addEventListener("click", function (e) {
+        if (!isMobileViewport() || !document.body.classList.contains("close")) return;
+        const link = e.target && e.target.closest ? e.target.closest(".sidebar a, .search .matching-post a") : null;
+        if (link) {
+          setTimeout(closeMobileDrawer, 60);
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeMobileDrawer();
+      });
+      let wasMobile = isMobileViewport();
+      window.addEventListener("resize", function () {
+        const nowMobile = isMobileViewport();
+        if (nowMobile !== wasMobile) {
+          document.body.classList.remove("close");
+          wasMobile = nowMobile;
+        }
       });
     })();
   </script>
