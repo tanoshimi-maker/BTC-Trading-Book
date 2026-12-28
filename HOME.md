@@ -1,6 +1,6 @@
 <div class="acid-hero">
   <div class="acid-hero-decor">
-    <span class="acid-pill acid-lime">教科书扩写正式版 · 2026</span>
+    <span class="acid-pill acid-lime">正式版BOOK·2026</span>
     <span class="acid-pill acid-magenta">57 万字深度精讲</span>
     <span class="acid-pill acid-cyan">可直接编码落地</span>
     <span class="acid-pill acid-violet">KaTeX 高清公式</span>

@@ -749,6 +749,7 @@
       margin-bottom: 22px;
     }
 
+    .markdown-section .acid-btn,
     .acid-btn {
       position: relative;
       display: inline-flex;
@@ -758,8 +759,8 @@
       font-size: 14.2px;
       font-weight: 800;
       letter-spacing: 0.02em;
-      padding: 12px 22px;
-      border-radius: 999px;
+      padding: 12px 22px !important;
+      border-radius: 999px !important;
       text-decoration: none !important;
       overflow: hidden;
       transition: transform 0.16s ease, box-shadow 0.22s ease, background 0.2s ease, border-color 0.2s ease;
@@ -790,7 +791,7 @@
     .acid-btn-primary:hover {
       background: #DBFF3D !important;
       color: #050508 !important;
-      transform: translateY(-2px) scale(1.02);
+      transform: scale(1.02);
       box-shadow:
         0 0 34px rgba(204, 255, 0, 0.65),
         -3px 3px 0 var(--acid-magenta),
@@ -813,7 +814,7 @@
       background: rgba(138, 43, 255, 0.24) !important;
       color: var(--acid-cyan) !important;
       border-color: var(--acid-cyan);
-      transform: translateY(-2px);
+      transform: scale(1.02);
       box-shadow: 0 0 24px rgba(0, 240, 255, 0.34);
     }
 
@@ -1049,8 +1050,8 @@
       margin: 1.35em 0 0.5em;
     }
 
-    /* 正文链接 */
-    .markdown-section a {
+    /* 正文链接（排除按钮与分页卡片，且悬停时不改变 padding 防止排版抖动） */
+    .markdown-section a:not(.acid-btn) {
       color: var(--acid-cyan);
       font-weight: 500;
       text-decoration: underline;
@@ -1060,12 +1061,12 @@
       transition: color 0.15s ease, background 0.15s ease, text-decoration-color 0.15s ease;
     }
 
-    .markdown-section a:hover {
+    .markdown-section a:not(.acid-btn):hover {
       color: #050508;
       background: var(--acid-lime);
       text-decoration-color: var(--acid-lime);
       border-radius: 4px;
-      padding: 0 3px;
+      box-shadow: 0 0 0 2px var(--acid-lime);
     }
 
     .markdown-section ul > li::marker,
@@ -1828,15 +1829,16 @@
       color: #5B12D6;
     }
 
-    html[data-theme="light"] .markdown-section a {
+    html[data-theme="light"] .markdown-section a:not(.acid-btn) {
       color: #5D12E0;
       text-decoration-color: rgba(93, 18, 224, 0.42);
     }
 
-    html[data-theme="light"] .markdown-section a:hover {
+    html[data-theme="light"] .markdown-section a:not(.acid-btn):hover {
       color: #0B0B10;
       background: #CCFF00;
       text-decoration-color: #0B0B10;
+      box-shadow: 0 0 0 2px #CCFF00;
     }
 
     html[data-theme="light"] .markdown-section ul > li::marker,
