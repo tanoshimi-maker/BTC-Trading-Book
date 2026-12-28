@@ -40,7 +40,7 @@
       --ink: #E8ECF4;
       --ink-strong: #FFFFFF;
       --ink-soft: #A7AFC2;
-      --ink-muted: #6E768C;
+      --ink-muted: #8C96B0;
 
       --acid-lime: #CCFF00;
       --acid-lime-glow: rgba(204, 255, 0, 0.36);
@@ -374,6 +374,12 @@
       color: var(--ink-soft) !important;
       font-size: 12.2px !important;
       line-height: 1.55 !important;
+    }
+
+    .search .empty {
+      color: var(--ink-soft) !important;
+      font-size: 12.5px;
+      padding: 6px 2px;
     }
 
     .search .search-keyword {
@@ -946,6 +952,30 @@
       font-weight: 700;
     }
 
+    .markdown-section em {
+      color: #DCE3F5;
+    }
+
+    .markdown-section input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      margin: 0 7px 0 0;
+      vertical-align: -2px;
+      border: 1.8px solid var(--acid-lime);
+      border-radius: 4px;
+      background: #0D0D16;
+      opacity: 1 !important;
+      cursor: default;
+    }
+
+    .markdown-section input[type="checkbox"]:checked {
+      background: var(--acid-lime);
+      box-shadow: inset 0 0 0 2.5px #050508;
+    }
+
     .markdown-section hr {
       border: none;
       height: 1px;
@@ -962,11 +992,16 @@
     .markdown-section h1 a.anchor,
     .markdown-section h2 a.anchor,
     .markdown-section h3 a.anchor,
-    .markdown-section h4 a.anchor {
+    .markdown-section h4 a.anchor,
+    .markdown-section h1 a:hover,
+    .markdown-section h2 a:hover,
+    .markdown-section h3 a:hover,
+    .markdown-section h4 a:hover {
       color: inherit !important;
       text-decoration: none !important;
       border-bottom: none !important;
       background: transparent !important;
+      box-shadow: none !important;
       font-weight: inherit !important;
     }
 
@@ -1050,8 +1085,8 @@
       margin: 1.35em 0 0.5em;
     }
 
-    /* 正文链接（排除按钮与分页卡片，且悬停时不改变 padding 防止排版抖动） */
-    .markdown-section a:not(.acid-btn) {
+    /* 正文链接（排除按钮、标题锚点与分页卡片，且悬停时不改变 padding 防止排版抖动） */
+    .markdown-section a:not(.acid-btn):not(.anchor) {
       color: var(--acid-cyan);
       font-weight: 500;
       text-decoration: underline;
@@ -1061,12 +1096,22 @@
       transition: color 0.15s ease, background 0.15s ease, text-decoration-color 0.15s ease;
     }
 
-    .markdown-section a:not(.acid-btn):hover {
+    .markdown-section a:not(.acid-btn):not(.anchor):hover {
       color: #050508;
       background: var(--acid-lime);
       text-decoration-color: var(--acid-lime);
       border-radius: 4px;
       box-shadow: 0 0 0 2px var(--acid-lime);
+    }
+
+    .markdown-section a:not(.acid-btn):not(.anchor):hover .katex {
+      color: #050508 !important;
+    }
+
+    .markdown-section a:not(.acid-btn):not(.anchor):hover code {
+      background: rgba(5, 5, 8, 0.14) !important;
+      color: #050508 !important;
+      border-color: rgba(5, 5, 8, 0.35) !important;
     }
 
     .markdown-section ul > li::marker,
@@ -1181,6 +1226,22 @@
       white-space: nowrap;
     }
 
+    .markdown-section table th strong,
+    .markdown-section table th b,
+    .markdown-section table th em {
+      color: var(--acid-lime) !important;
+    }
+
+    .markdown-section table th .katex {
+      color: #FFFFFF !important;
+    }
+
+    .markdown-section table th code {
+      background: rgba(204, 255, 0, 0.14) !important;
+      color: #E8FF7A !important;
+      border-color: rgba(204, 255, 0, 0.42) !important;
+    }
+
     .markdown-section table th:last-child,
     .markdown-section table td:last-child {
       border-right: none;
@@ -1244,7 +1305,7 @@
     }
 
     /* Prism 酸性霓虹高对比语法配色 */
-    .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #67728E; font-style: italic; }
+    .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #8E9BB8; font-style: italic; }
     .token.keyword, .token.operator { color: #FF409C; font-weight: 600; }
     .token.string, .token.char { color: #CCFF00; }
     .token.number, .token.boolean { color: #FFE159; }
@@ -1348,11 +1409,13 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(204, 255, 0, 0.22);
     }
 
-    .pagination-item a {
+    .pagination-item a,
+    .pagination-item a:hover {
       text-decoration: none !important;
       background: transparent !important;
       color: #FFFFFF !important;
       padding: 0 !important;
+      box-shadow: none !important;
     }
 
     .pagination-item-label,
@@ -1548,6 +1611,7 @@
       background:
         radial-gradient(circle at 92% 20%, rgba(204, 255, 0, 0.22), transparent 52%),
         linear-gradient(135deg, #131122 0%, #090910 100%);
+      color: #FFFFFF !important;
       border: 1.5px solid #0B0B10;
       box-shadow: 4px 4px 0 #CCFF00, 0 8px 20px rgba(11, 11, 16, 0.14);
     }
@@ -1592,6 +1656,10 @@
 
     html[data-theme="light"] .search .matching-post p {
       color: #3C4257 !important;
+    }
+
+    html[data-theme="light"] .search .empty {
+      color: #495066 !important;
     }
 
     html[data-theme="light"] .sidebar-nav li.folder::before {
@@ -1803,6 +1871,22 @@
       color: #050508;
     }
 
+    html[data-theme="light"] .markdown-section em {
+      color: #2B3146;
+    }
+
+    html[data-theme="light"] .markdown-section input[type="checkbox"] {
+      border-color: #0B0B10;
+      background: #FFFFFF;
+      box-shadow: 1.5px 1.5px 0 rgba(11, 11, 16, 0.25);
+    }
+
+    html[data-theme="light"] .markdown-section input[type="checkbox"]:checked {
+      background: #6D18FF;
+      border-color: #0B0B10;
+      box-shadow: inset 0 0 0 2.5px #FFFFFF;
+    }
+
     html[data-theme="light"] .markdown-section h1 {
       color: #090910;
       border-bottom-color: rgba(11, 11, 16, 0.14);
@@ -1829,16 +1913,20 @@
       color: #5B12D6;
     }
 
-    html[data-theme="light"] .markdown-section a:not(.acid-btn) {
+    html[data-theme="light"] .markdown-section a:not(.acid-btn):not(.anchor) {
       color: #5D12E0;
       text-decoration-color: rgba(93, 18, 224, 0.42);
     }
 
-    html[data-theme="light"] .markdown-section a:not(.acid-btn):hover {
+    html[data-theme="light"] .markdown-section a:not(.acid-btn):not(.anchor):hover {
       color: #0B0B10;
       background: #CCFF00;
       text-decoration-color: #0B0B10;
       box-shadow: 0 0 0 2px #CCFF00;
+    }
+
+    html[data-theme="light"] .markdown-section a:not(.acid-btn):not(.anchor):hover .katex {
+      color: #0B0B10 !important;
     }
 
     html[data-theme="light"] .markdown-section ul > li::marker,
@@ -1859,6 +1947,14 @@
 
     html[data-theme="light"] .chapter-meta-bar a {
       border: 1.5px solid #0B0B10;
+      color: #0B0B10 !important;
+      background: #CCFF00 !important;
+    }
+
+    html[data-theme="light"] .chapter-meta-bar a:hover {
+      background: #DBFF3D !important;
+      color: #0B0B10 !important;
+      box-shadow: 2px 2px 0 #0B0B10 !important;
     }
 
     html[data-theme="light"] .markdown-section blockquote {
@@ -1886,9 +1982,36 @@
     }
 
     html[data-theme="light"] .markdown-section table th {
-      color: #CCFF00;
+      color: #CCFF00 !important;
       border-bottom: 1.5px solid #0B0B10;
       border-right-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* 防止亮色正文 strong / .katex / code / a 规则把深黑表头内文字染成黑底黑字 */
+    html[data-theme="light"] .markdown-section table th strong,
+    html[data-theme="light"] .markdown-section table th b,
+    html[data-theme="light"] .markdown-section table th em {
+      color: #CCFF00 !important;
+    }
+
+    html[data-theme="light"] .markdown-section table th .katex {
+      color: #FFFFFF !important;
+    }
+
+    html[data-theme="light"] .markdown-section table th code {
+      background: rgba(204, 255, 0, 0.16) !important;
+      color: #E8FF7A !important;
+      border-color: rgba(204, 255, 0, 0.45) !important;
+    }
+
+    html[data-theme="light"] .markdown-section table th a {
+      color: #CCFF00 !important;
+      text-decoration-color: rgba(204, 255, 0, 0.6) !important;
+    }
+
+    html[data-theme="light"] .markdown-section table th a:hover {
+      color: #0B0B10 !important;
+      background: #CCFF00 !important;
     }
 
     html[data-theme="light"] .markdown-section table td {
