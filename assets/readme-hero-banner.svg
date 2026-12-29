@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" fill="none" role="img" aria-label="BTC Quantitative Trading Textbook — Bilingual Edition">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0917"/>
+      <stop offset="52%" stop-color="#07070D"/>
+      <stop offset="100%" stop-color="#11091C"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CCFF00"/>
+      <stop offset="45%" stop-color="#00F0FF"/>
+      <stop offset="78%" stop-color="#FF1F8F"/>
+      <stop offset="100%" stop-color="#8A2BFF"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="64" y1="120" x2="860" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#E9FFB3"/>
+      <stop offset="100%" stop-color="#9DFBFF"/>
+    </linearGradient>
+    <linearGradient id="curveGrad" x1="780" y1="260" x2="1150" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A2BFF"/>
+      <stop offset="45%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#CCFF00"/>
+    </linearGradient>
+    <linearGradient id="curveFill" x1="960" y1="70" x2="960" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CCFF00" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#00F0FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#07070D" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="orbLime" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 40) rotate(35) scale(360 190)">
+      <stop offset="0%" stop-color="#CCFF00" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#CCFF00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbCyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1060 95) rotate(120) scale(340 220)">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#00F0FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbMag" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(870 315) rotate(20) scale(320 150)">
+      <stop offset="0%" stop-color="#FF1F8F" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF1F8F" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <clipPath id="frameClip">
+      <rect x="2" y="2" width="1196" height="336" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- Main Frame -->
+  <g clip-path="url(#frameClip)">
+    <rect x="0" y="0" width="1200" height="340" fill="url(#bgGrad)"/>
+    <rect x="0" y="0" width="1200" height="340" fill="url(#grid)"/>
+    <rect x="0" y="0" width="1200" height="340" fill="url(#orbLime)"/>
+    <rect x="0" y="0" width="1200" height="340" fill="url(#orbCyan)"/>
+    <rect x="0" y="0" width="1200" height="340" fill="url(#orbMag)"/>
+
+    <!-- Right-side stylized quant curve & candlestick telemetry -->
+    <g opacity="0.92">
+      <!-- Subtle horizontal price levels -->
+      <line x1="770" y1="95" x2="1152" y2="95" stroke="#00F0FF" stroke-opacity="0.14" stroke-dasharray="4 6"/>
+      <line x1="770" y1="155" x2="1152" y2="155" stroke="#FFFFFF" stroke-opacity="0.08" stroke-dasharray="4 6"/>
+      <line x1="770" y1="215" x2="1152" y2="215" stroke="#FF1F8F" stroke-opacity="0.14" stroke-dasharray="4 6"/>
+
+      <!-- Candlesticks -->
+      <g stroke-width="2" stroke-linecap="round">
+        <line x1="808" y1="205" x2="808" y2="252" stroke="#8A2BFF"/>
+        <rect x="802" y="216" width="12" height="24" rx="2" fill="#8A2BFF" fill-opacity="0.65"/>
+
+        <line x1="844" y1="184" x2="844" y2="236" stroke="#00F0FF"/>
+        <rect x="838" y="196" width="12" height="28" rx="2" fill="#00F0FF" fill-opacity="0.7"/>
+
+        <line x1="880" y1="196" x2="880" y2="244" stroke="#FF1F8F"/>
+        <rect x="874" y="206" width="12" height="24" rx="2" fill="#FF1F8F" fill-opacity="0.72"/>
+
+        <line x1="916" y1="162" x2="916" y2="218" stroke="#00F0FF"/>
+        <rect x="910" y="174" width="12" height="30" rx="2" fill="#00F0FF" fill-opacity="0.75"/>
+
+        <line x1="952" y1="142" x2="952" y2="196" stroke="#CCFF00"/>
+        <rect x="946" y="152" width="12" height="28" rx="2" fill="#CCFF00" fill-opacity="0.78"/>
+
+        <line x1="988" y1="154" x2="988" y2="198" stroke="#FF1F8F"/>
+        <rect x="982" y="164" width="12" height="20" rx="2" fill="#FF1F8F" fill-opacity="0.72"/>
+
+        <line x1="1024" y1="118" x2="1024" y2="174" stroke="#CCFF00"/>
+        <rect x="1018" y="128" width="12" height="32" rx="2" fill="#CCFF00" fill-opacity="0.82"/>
+
+        <line x1="1060" y1="98" x2="1060" y2="152" stroke="#00F0FF"/>
+        <rect x="1054" y="108" width="12" height="30" rx="2" fill="#00F0FF" fill-opacity="0.82"/>
+
+        <line x1="1096" y1="74" x2="1096" y2="128" stroke="#CCFF00"/>
+        <rect x="1090" y="84" width="12" height="32" rx="2" fill="#CCFF00" fill-opacity="0.9"/>
+
+        <line x1="1132" y1="58" x2="1132" y2="108" stroke="#CCFF00"/>
+        <rect x="1126" y="68" width="12" height="26" rx="2" fill="#CCFF00"/>
+      </g>
+
+      <!-- Kelly / Equity Curve -->
+      <path d="M 780 248 C 825 232, 850 202, 888 214 C 928 226, 946 156, 988 168 C 1030 180, 1054 108, 1094 94 C 1118 86, 1134 72, 1152 60 L 1152 278 L 780 278 Z" fill="url(#curveFill)"/>
+      <path d="M 780 248 C 825 232, 850 202, 888 214 C 928 226, 946 156, 988 168 C 1030 180, 1054 108, 1094 94 C 1118 86, 1134 72, 1152 60" stroke="url(#curveGrad)" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Signal Nodes -->
+      <circle cx="952" cy="166" r="5" fill="#07070D" stroke="#00F0FF" stroke-width="2.5"/>
+      <circle cx="1060" cy="112" r="5" fill="#07070D" stroke="#CCFF00" stroke-width="2.5"/>
+      <circle cx="1132" cy="70" r="6" fill="#CCFF00"/>
+
+      <!-- Formula Tag -->
+      <rect x="862" y="42" width="210" height="28" rx="14" fill="#0E0D1B" stroke="#00F0FF" stroke-opacity="0.45"/>
+      <text x="967" y="60" text-anchor="middle" fill="#00F0FF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.6">f* = (p·b - q) / b  ·  R = λρ</text>
+    </g>
+
+    <!-- Top Eyebrow Badges -->
+    <rect x="56" y="42" width="166" height="28" rx="14" fill="#CCFF00"/>
+    <text x="139" y="60" text-anchor="middle" fill="#06060B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="800" letter-spacing="0.8">OFFICIAL BOOK·2026</text>
+
+    <rect x="234" y="42" width="148" height="28" rx="14" fill="#131224" stroke="#00F0FF" stroke-opacity="0.6"/>
+    <text x="308" y="60" text-anchor="middle" fill="#00F0FF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.7">中文 / ENGLISH</text>
+
+    <rect x="394" y="42" width="154" height="28" rx="14" fill="#131224" stroke="#FF1F8F" stroke-opacity="0.65"/>
+    <text x="471" y="60" text-anchor="middle" fill="#FF6EB8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.7">BY @0xRoven</text>
+
+    <!-- Main Bilingual Headlines -->
+    <text x="56" y="132" fill="url(#titleGrad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="40" font-weight="800" letter-spacing="-0.6">BTC 短线与波段合约量化交易认知教材</text>
+    <text x="58" y="176" fill="#C9D4EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" letter-spacing="0.1">Quantitative BTC Perpetual Futures: Short-Term &amp; Swing Trading Textbook</text>
+
+    <!-- Concise Subtitle -->
+    <text x="58" y="218" fill="#8C97B5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5">生存风控 · 订单流微观结构 · 衍生品 GEX · 博弈执行 · 宏观流动性过滤 — 完整可编码数理体系</text>
+
+    <!-- Bottom Spec Bar -->
+    <rect x="56" y="254" width="690" height="44" rx="12" fill="#0F0F1C" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="80" y="281" fill="#CCFF00" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">14 CHAPTERS + APPENDIX</text>
+    <text x="275" y="281" fill="#46506D" font-family="ui-monospace, monospace" font-size="13">│</text>
+    <text x="295" y="281" fill="#00F0FF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">369 LATEX BLOCKS</text>
+    <text x="442" y="281" fill="#46506D" font-family="ui-monospace, monospace" font-size="13">│</text>
+    <text x="462" y="281" fill="#FF6EB8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">92 PYTHON FUNCTIONS</text>
+    <text x="633" y="281" fill="#46506D" font-family="ui-monospace, monospace" font-size="13">│</text>
+    <text x="652" y="281" fill="#E5E9F5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">CLOUD NOTES</text>
+  </g>
+
+  <!-- Crisp Neon Outer Border -->
+  <rect x="1.5" y="1.5" width="1197" height="337" rx="22" stroke="url(#borderGrad)" stroke-width="2.5" stroke-opacity="0.88"/>
+</svg>

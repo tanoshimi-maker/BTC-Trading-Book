@@ -1,7 +1,272 @@
 (function () {
   "use strict";
 
-  const CHAPTER_CATALOG = [
+  const SITE_LANG = (function () {
+    const htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+    if (htmlLang.startsWith("en")) return "en";
+    if (/\/en(\/|$)/i.test(window.location.pathname || "")) return "en";
+    return "zh";
+  })();
+  const IS_EN = SITE_LANG === "en";
+
+  const T = IS_EN ? {
+    fabTitle: "Open cloud reading notes & highlights (English edition)",
+    fabAria: "Open cloud notes drawer",
+    fabText: "Notes",
+    drawerAria: "Cloud personal reading notes",
+    selToolbarAria: "Text highlight toolbar",
+    hlPopoverAria: "Inline highlight annotation",
+    headerTitle: "✎ Cloud Notes & Highlights",
+    langBadge: "EN",
+    exportBtn: "Export .md",
+    logoutBtn: "Sign Out",
+    closeDrawerAria: "Close notes panel",
+    accRequired: "Please enter an account (username or email)",
+    emailInvalid: "Invalid email format",
+    usernameInvalid: "Username must be 3–32 letters, digits, underscores, dots, or hyphens (or enter an email)",
+    opFailed: "Operation failed, please try again later",
+    errInvalidCreds: "Incorrect username/email or password",
+    errAlreadyReg: "Account already registered — please switch to Sign In",
+    errEmailDisabled: "Email login is disabled in Supabase Auth → Providers → Email",
+    errNotConfirmed: "Email not confirmed — disable Confirm email in Supabase Auth settings",
+    errPwdShort: "Password must be at least 6 characters",
+    errRateLimit: "Too many requests — please wait 1 minute and try again",
+    errNetwork: "Unable to reach cloud notes service — check your network connection",
+    hlColorTip: " highlighter",
+    btnAnnotate: "🖍 Annotate",
+    btnHighlightOnly: "Highlight",
+    loginBeforeAnnotate: "Please sign in first to save your private inline annotations",
+    loginBeforeHighlight: "Please sign in first to highlight text",
+    popCreateTitle: "🖍 Inline Annotation (Markdown & $LaTeX$)",
+    colorLabel: "Color:",
+    btnPreview: "Preview MD",
+    btnBackEdit: "Back to Edit",
+    popCreatePlaceholder: "Write your thoughts, derivation notes, or trading takeaways (supports **bold**, lists, $math$; leave blank for highlight-only)...",
+    emptyNotePreview: "(No annotation text yet)",
+    btnCancel: "Cancel",
+    btnSaveHl: "Save Highlight",
+    btnSaving: "Saving...",
+    popEditTitle: "✎ Edit Annotation",
+    popViewTitle: "💬 My Inline Annotation",
+    hlEmptyView: "Highlight-only mark. Click 'Add Note' below to record your thoughts.",
+    btnDeleteHl: "Delete",
+    btnEditHl: "Edit Note",
+    btnAddHlNote: "Add Note",
+    popEditPlaceholder: "Supports Markdown & $LaTeX$ math...",
+    btnSaveChanges: "Save Changes",
+    markTipHasNote: "Click to view or edit your annotation",
+    markTipNoNote: "Click to add a note or change highlight color",
+    badgeTip: "Click to view annotation",
+    errLoadNotes: "Failed to load notes: ",
+    errSaveHl: "Failed to save highlight: ",
+    errUpdateHl: "Failed to update highlight: ",
+    errPwdMismatch: "Passwords do not match",
+    signingIn: "Signing in...",
+    creatingAcc: "Creating your account...",
+    accCreatedNoSession: "Account created! Disable Confirm email in Supabase (or verify your email) before signing in.",
+    loginSuccess: "Signed in — synced your English edition notes & highlights",
+    logoutSuccess: "Signed out — cleared personal highlights and session on this page",
+    errEmptyContent: "Note content cannot be empty",
+    savingCloud: "Saving to cloud...",
+    noteUpdated: "Note updated and synced to cloud",
+    noteSaved: "New note saved to cloud",
+    errSave: "Save failed: ",
+    confirmDelete: "Delete this note/highlight? This cannot be undone.",
+    deletedOk: "Deleted",
+    errDelete: "Delete failed: ",
+    nothingToExport: "No English edition notes or highlights to export yet",
+    exportTitle: "# Quantitative BTC Perpetual Futures Textbook — Personal Notes & Highlights (EN)",
+    exportAccount: "> Account: `",
+    exportDate: "> Export Date: ",
+    exportStats: function (nb, hl, total) { return "> Summary: " + nb + " notebook notes · " + hl + " inline highlights (" + total + " total · English edition)"; },
+    exportHlHead: "### 🖍 Highlight #",
+    exportQuote: "> **Excerpt**: ",
+    exportNbHead: "📓 Chapter Note #",
+    exportRecordedAt: "> Updated: ",
+    exportFilenamePrefix: "BTC_Quant_Textbook_Notes_EN_",
+    exportedOk: function (n) { return "Exported " + n + " notes & highlights as Markdown"; },
+    diagLoadingTitle: "Connecting to cloud notes...",
+    diagLoadingDesc: "Loading Supabase client SDK, please wait 1–2 seconds.",
+    diagFailedTitle: "Cloud SDK Failed to Load",
+    diagFailedDesc: "Supabase config detected, but the browser could not load Supabase JS SDK from CDN (jsdelivr / unpkg). Check your network and retry.",
+    diagRetryBtn: "Retry Connection",
+    diagNoCfgTitle: "Supabase Config Not Detected",
+    diagNoCfgDesc: "Make sure assets/notes-config.js is uploaded and hard-refresh (Ctrl+Shift+R).",
+    tabLogin: "Sign In",
+    tabRegister: "Sign Up",
+    authHintLogin: "Sign in to write Markdown notebook entries and highlight/annotate text directly on the page. English & Chinese notes are stored separately.",
+    authHintReg: "Create a personal account (username like tiger or email). Every user's notes & highlights are strictly isolated via database RLS.",
+    lblAccount: "Account (Username or Email)",
+    phAccount: "e.g. tiger or you@example.com",
+    lblPassword: "Password (min 6 chars)",
+    phPassword: "Enter password",
+    lblConfirmPwd: "Confirm Password",
+    phConfirmPwd: "Re-enter password",
+    btnProcessing: "Processing...",
+    btnLoginSubmit: "Sign In & Sync Notes",
+    btnRegSubmit: "Create Account & Start",
+    filterAll: "All",
+    filterNb: "📓 Notebook",
+    filterHl: "🖍 Highlights",
+    tagHl: "🖍 Highlight",
+    tagNb: "📓 Notebook",
+    hlCardEmpty: "(Highlight only — click Edit to add a note)",
+    btnLocate: "Locate ↗",
+    btnJumpCh: "Go to Chapter →",
+    btnEdit: "Edit",
+    btnDelete: "Delete",
+    tabChapter: "This Chapter",
+    tabAll: "All Chapters",
+    chTipSuffix: " · Markdown & $LaTeX$ supported · Select text to highlight (EN isolated)",
+    phTitle: "Title / section tag (optional, e.g. 2.1 Kelly takeaways)",
+    phContent: "Supports Markdown (**bold**, - lists, `code`, > quote) & $LaTeX$ math. Press Ctrl+Enter to save...",
+    emptyEditorPreview: "(Nothing entered yet)",
+    btnSaveNb: "Save Notebook Note",
+    syncingList: "Syncing notes & highlights from cloud...",
+    emptyChList: "No English notes in this chapter yet. Write a note above or select any text on the page to highlight & annotate.",
+    phSearch: "🔍 Filter English notes & highlighted excerpts...",
+    syncingShort: "Syncing from cloud...",
+    emptySearch: "No matching notes or highlights found.",
+    emptyAll: "No English edition notes yet."
+  } : {
+    fabTitle: "打开我的云端读书笔记与划线标注（中文版）",
+    fabAria: "打开云端笔记面板",
+    fabText: "笔记",
+    drawerAria: "云端个人读书笔记",
+    selToolbarAria: "划词标注工具条",
+    hlPopoverAria: "原文划线批注",
+    headerTitle: "✎ 云端笔记 & 标注",
+    langBadge: "中文",
+    exportBtn: "导出 .md",
+    logoutBtn: "退出",
+    closeDrawerAria: "关闭笔记面板",
+    accRequired: "请输入账号（用户名或邮箱）",
+    emailInvalid: "邮箱格式不正确",
+    usernameInvalid: "用户名需为 3~32 位字母、数字、下划线或点号（或直接填邮箱）",
+    opFailed: "操作失败，请稍后重试",
+    errInvalidCreds: "账号或密码错误，请重新检查",
+    errAlreadyReg: "该账号已被注册，请直接切换到「账号登录」",
+    errEmailDisabled: "后台未开启账号密码登录：请在 Supabase → Authentication → Providers → Email 打开 Enable Email provider 并保存",
+    errNotConfirmed: "账号尚未验证：请先在 Supabase 后台 Authentication → Providers → Email 中关闭 Confirm email",
+    errPwdShort: "密码长度至少需要 6 位",
+    errRateLimit: "操作过于频繁，请稍等 1 分钟再试",
+    errNetwork: "无法连接云端笔记服务，请检查网络或代理设置",
+    hlColorTip: "荧光笔",
+    btnAnnotate: "🖍 划线批注",
+    btnHighlightOnly: "仅高亮",
+    loginBeforeAnnotate: "请先登录你的账号，登录后即可在书上保存专属划线批注",
+    loginBeforeHighlight: "请先登录你的账号后再做正文高亮",
+    popCreateTitle: "🖍 书内划线批注（支持 Markdown & $公式$）",
+    colorLabel: "荧光色：",
+    btnPreview: "预览 MD",
+    btnBackEdit: "返回编辑",
+    popCreatePlaceholder: "写下你对这句话的理解、推导心得或实盘感悟（支持 **粗体**、列表、$公式$；留空则为纯高亮）...",
+    emptyNotePreview: "（尚未输入批注文字）",
+    btnCancel: "取消",
+    btnSaveHl: "保存标注",
+    btnSaving: "保存中...",
+    popEditTitle: "✎ 编辑原文批注",
+    popViewTitle: "💬 我的书内批注",
+    hlEmptyView: "当前为纯高亮标记，点击下方「写下感悟」补充你的理解。",
+    btnDeleteHl: "删除标注",
+    btnEditHl: "编辑批注",
+    btnAddHlNote: "写下感悟",
+    popEditPlaceholder: "支持 Markdown 语法与 $LaTeX$ 公式...",
+    btnSaveChanges: "保存修改",
+    markTipHasNote: "点击查看或编辑你的批注",
+    markTipNoNote: "点击添加感悟或修改高亮颜色",
+    badgeTip: "点击查看批注",
+    errLoadNotes: "加载笔记失败：",
+    errSaveHl: "保存划线标注失败：",
+    errUpdateHl: "更新标注失败：",
+    errPwdMismatch: "两次输入的密码不一致",
+    signingIn: "正在登录...",
+    creatingAcc: "正在创建专属账号...",
+    accCreatedNoSession: "账号已创建！请先在 Supabase 后台关闭 Confirm email（或查收验证邮件）后再登录",
+    loginSuccess: "登录成功，已同步你的中文版专属笔记与书内划线",
+    logoutSuccess: "已退出登录，当前页面已清空个人高亮与会话",
+    errEmptyContent: "笔记正文不能为空",
+    savingCloud: "正在保存到云端...",
+    noteUpdated: "笔记已更新并同步至云端",
+    noteSaved: "新笔记已保存至云端",
+    errSave: "保存失败：",
+    confirmDelete: "确认删除这条记录？删除后无法恢复。",
+    deletedOk: "已删除",
+    errDelete: "删除失败：",
+    nothingToExport: "你还没有任何中文版笔记或划线标注可导出",
+    exportTitle: "# 《BTC 短线与波段合约量化交易认知教材》个人学习笔记与划词标注（中文版）",
+    exportAccount: "> 账号：`",
+    exportDate: "> 导出日期：",
+    exportStats: function (nb, hl, total) { return "> 统计：笔记本笔记 " + nb + " 条 · 书内划词标注 " + hl + " 条（共 " + total + " 条 · 中文版）"; },
+    exportHlHead: "### 🖍 划词标注 #",
+    exportQuote: "> **原文摘录**：",
+    exportNbHead: "📓 章节笔记 #",
+    exportRecordedAt: "> 记录时间：",
+    exportFilenamePrefix: "BTC量化教材笔记_ZH_",
+    exportedOk: function (n) { return "已导出 " + n + " 条笔记与标注为 Markdown 文件"; },
+    diagLoadingTitle: "正在连接云端笔记服务...",
+    diagLoadingDesc: "正在加载 Supabase 客户端 SDK，请稍候 1~2 秒。",
+    diagFailedTitle: "云端 SDK 加载失败",
+    diagFailedDesc: "已检测到你的 Supabase 配置，但当前网络未能从 CDN（jsdelivr / unpkg）拉取 Supabase JS SDK。请检查网络连接后点击下方重试。",
+    diagRetryBtn: "重新连接云端服务",
+    diagNoCfgTitle: "尚未检测到 Supabase 配置",
+    diagNoCfgDesc: "请确认已将最新的 assets/notes-config.js 上传到 GitHub 仓库并按 Ctrl+Shift+R 强制刷新页面缓存。",
+    tabLogin: "账号登录",
+    tabRegister: "注册新账号",
+    authHintLogin: "登录你的专属账号后，既可在右侧记 Markdown 笔记本，也可直接在书页上划选文字做高亮与气泡批注。中文版与英文版笔记完全隔离。",
+    authHintReg: "注册专属账号（支持纯用户名如 tiger 或邮箱），每个账号的笔记本与书内划线完全隔离、互不可见。",
+    lblAccount: "账号（用户名或邮箱）",
+    phAccount: "例如：tiger 或 you@example.com",
+    lblPassword: "密码（至少 6 位）",
+    phPassword: "请输入密码",
+    lblConfirmPwd: "确认密码",
+    phConfirmPwd: "请再次输入密码",
+    btnProcessing: "处理中...",
+    btnLoginSubmit: "登录并同步笔记",
+    btnRegSubmit: "注册并开始记笔记",
+    filterAll: "全部",
+    filterNb: "📓 笔记本",
+    filterHl: "🖍 书内标注",
+    tagHl: "🖍 书内标注",
+    tagNb: "📓 笔记本",
+    hlCardEmpty: "（纯高亮标记，点「编辑」可补充感悟）",
+    btnLocate: "定位原文 ↗",
+    btnJumpCh: "跳转该章 →",
+    btnEdit: "编辑",
+    btnDelete: "删除",
+    tabChapter: "本章记录",
+    tabAll: "全书总览",
+    chTipSuffix: " · 支持 Markdown & $公式$，正文划词可直接标注（中文版独立存储）",
+    phTitle: "标题/小节标签（选填，例如：2.1 凯利公式体会）",
+    phContent: "支持 Markdown（**粗体**、- 列表、`代码`、> 引用）与 $LaTeX$ 公式，Ctrl+Enter 快捷保存...",
+    emptyEditorPreview: "（尚未输入正文）",
+    btnSaveNb: "保存笔记本笔记",
+    syncingList: "正在从云端同步笔记与划线标注...",
+    emptyChList: "本章暂无记录。你可以在上方写笔记本笔记，或直接用鼠标/手指划选教材正文做高亮批注。",
+    phSearch: "🔍 筛选全书笔记与原文划词摘录...",
+    syncingShort: "正在从云端同步...",
+    emptySearch: "未找到匹配的笔记或划词标注。",
+    emptyAll: "暂无记录。"
+  };
+
+  const CHAPTER_CATALOG = IS_EN ? [
+    { key: "HOME", label: "Home Guide", order: 0 },
+    { key: "chapters/ch01", label: "Ch. 1 Risk Management", order: 1 },
+    { key: "chapters/ch02", label: "Ch. 2 Probability & Statistics", order: 2 },
+    { key: "chapters/ch03", label: "Ch. 3 Market Microstructure", order: 3 },
+    { key: "chapters/ch04", label: "Ch. 4 Financial Derivatives", order: 4 },
+    { key: "chapters/ch05", label: "Ch. 5 Game Theory", order: 5 },
+    { key: "chapters/ch06", label: "Ch. 6 Behavioral Finance", order: 6 },
+    { key: "chapters/ch07", label: "Ch. 7 Technical Analysis", order: 7 },
+    { key: "chapters/ch08", label: "Ch. 8 Quantitative Finance", order: 8 },
+    { key: "chapters/ch09", label: "Ch. 9 Complex Systems Theory", order: 9 },
+    { key: "chapters/ch10", label: "Ch. 10 Asset Pricing Theory", order: 10 },
+    { key: "chapters/ch11", label: "Ch. 11 Macroeconomics", order: 11 },
+    { key: "chapters/ch12", label: "Ch. 12 Money & Finance", order: 12 },
+    { key: "chapters/ch13", label: "Ch. 13 Microeconomics", order: 13 },
+    { key: "chapters/ch14", label: "Ch. 14 Blockchain & Cryptoeconomics", order: 14 },
+    { key: "chapters/appendix", label: "Appendix & Quick Reference", order: 15 }
+  ] : [
     { key: "HOME", label: "首页导览", order: 0 },
     { key: "chapters/ch01", label: "第 1 章 风险管理", order: 1 },
     { key: "chapters/ch02", label: "第 2 章 概率论与数理统计", order: 2 },
@@ -20,7 +285,12 @@
     { key: "chapters/appendix", label: "附录与速查工具", order: 15 }
   ];
 
-  const HIGHLIGHT_COLORS = [
+  const HIGHLIGHT_COLORS = IS_EN ? [
+    { id: "lime", label: "Acid Lime", hex: "#CCFF00" },
+    { id: "cyan", label: "Laser Cyan", hex: "#00F0FF" },
+    { id: "magenta", label: "Neon Pink", hex: "#FF4DA6" },
+    { id: "amber", label: "Amber Gold", hex: "#FFC83D" }
+  ] : [
     { id: "lime", label: "酸绿", hex: "#CCFF00" },
     { id: "cyan", label: "激光青", hex: "#00F0FF" },
     { id: "magenta", label: "霓虹粉", hex: "#FF4DA6" },
@@ -85,27 +355,27 @@
 
   function normalizeAccountInput(raw) {
     const val = (raw || "").trim();
-    if (!val) return { error: "请输入账号（用户名或邮箱）" };
+    if (!val) return { error: T.accRequired };
     if (val.includes("@")) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return { error: "邮箱格式不正确" };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return { error: T.emailInvalid };
       return { email: val.toLowerCase(), username: val.split("@")[0] };
     }
     if (!/^[a-zA-Z0-9._-]{3,32}$/.test(val)) {
-      return { error: "用户名需为 3~32 位字母、数字、下划线或点号（或直接填邮箱）" };
+      return { error: T.usernameInvalid };
     }
     return { email: val.toLowerCase() + "@" + USERNAME_DOMAIN, username: val };
   }
 
   function translateAuthError(err) {
-    const msg = (err && err.message) ? String(err.message) : "操作失败，请稍后重试";
+    const msg = (err && err.message) ? String(err.message) : T.opFailed;
     const lower = msg.toLowerCase();
-    if (lower.includes("invalid login credentials")) return "账号或密码错误，请重新检查";
-    if (lower.includes("user already registered") || lower.includes("already been registered")) return "该账号已被注册，请直接切换到「账号登录」";
-    if (lower.includes("email logins are disabled")) return "后台未开启账号密码登录：请在 Supabase → Authentication → Providers → Email 打开 Enable Email provider 并保存";
-    if (lower.includes("email not confirmed")) return "账号尚未验证：请先在 Supabase 后台 Authentication → Providers → Email 中关闭 Confirm email";
-    if (lower.includes("password should be at least")) return "密码长度至少需要 6 位";
-    if (lower.includes("rate limit") || lower.includes("too many requests")) return "操作过于频繁，请稍等 1 分钟再试";
-    if (lower.includes("failed to fetch") || lower.includes("network")) return "无法连接云端笔记服务，请检查网络或代理设置";
+    if (lower.includes("invalid login credentials")) return T.errInvalidCreds;
+    if (lower.includes("user already registered") || lower.includes("already been registered")) return T.errAlreadyReg;
+    if (lower.includes("email logins are disabled")) return T.errEmailDisabled;
+    if (lower.includes("email not confirmed")) return T.errNotConfirmed;
+    if (lower.includes("password should be at least")) return T.errPwdShort;
+    if (lower.includes("rate limit") || lower.includes("too many requests")) return T.errRateLimit;
+    if (lower.includes("failed to fetch") || lower.includes("network")) return T.errNetwork;
     return msg;
   }
 
@@ -322,9 +592,9 @@
   const fab = document.createElement("button");
   fab.id = "acid-notes-fab";
   fab.type = "button";
-  fab.title = "打开我的云端读书笔记与划线标注";
-  fab.setAttribute("aria-label", "打开云端笔记面板");
-  fab.innerHTML = '<span class="notes-fab-icon" aria-hidden="true">✎</span><span class="notes-fab-text">笔记</span><span class="notes-fab-badge" id="acid-notes-badge" hidden>0</span>';
+  fab.title = T.fabTitle;
+  fab.setAttribute("aria-label", T.fabAria);
+  fab.innerHTML = '<span class="notes-fab-icon" aria-hidden="true">✎</span><span class="notes-fab-text">' + escapeHtml(T.fabText) + '</span><span class="notes-fab-badge" id="acid-notes-badge" hidden>0</span>';
 
   const backdrop = document.createElement("div");
   backdrop.id = "acid-notes-backdrop";
@@ -333,19 +603,19 @@
   const drawer = document.createElement("aside");
   drawer.id = "acid-notes-drawer";
   drawer.setAttribute("role", "dialog");
-  drawer.setAttribute("aria-label", "云端个人读书笔记");
+  drawer.setAttribute("aria-label", T.drawerAria);
   drawer.setAttribute("aria-hidden", "true");
 
   const selToolbar = document.createElement("div");
   selToolbar.id = "acid-sel-toolbar";
   selToolbar.setAttribute("role", "toolbar");
-  selToolbar.setAttribute("aria-label", "划词标注工具条");
+  selToolbar.setAttribute("aria-label", T.selToolbarAria);
   selToolbar.hidden = true;
 
   const hlPopover = document.createElement("div");
   hlPopover.id = "acid-hl-popover";
   hlPopover.setAttribute("role", "dialog");
-  hlPopover.setAttribute("aria-label", "原文划线批注");
+  hlPopover.setAttribute("aria-label", T.hlPopoverAria);
   hlPopover.hidden = true;
 
   document.body.appendChild(fab);
@@ -541,7 +811,7 @@
       const mark = document.createElement("mark");
       mark.className = "acid-hl acid-hl-" + color + (hasComment ? " acid-hl-has-note" : "");
       mark.dataset.noteId = note.id;
-      mark.title = hasComment ? "点击查看或编辑你的批注" : "点击添加感悟或修改高亮颜色";
+      mark.title = hasComment ? T.markTipHasNote : T.markTipNoNote;
 
       try {
         range.surroundContents(mark);
@@ -554,7 +824,7 @@
       badge.className = "acid-hl-comment-badge";
       badge.dataset.noteId = note.id;
       badge.textContent = "💬";
-      badge.title = "点击查看批注";
+      badge.title = T.badgeTip;
       lastMark.appendChild(badge);
     }
   }
@@ -693,7 +963,7 @@
       const dot = document.createElement("button");
       dot.type = "button";
       dot.className = "sel-color-dot sel-dot-" + c.id + (state.selectedColor === c.id ? " active" : "");
-      dot.title = c.label + "荧光笔";
+      dot.title = c.label + T.hlColorTip;
       dot.setAttribute("aria-label", c.label);
       dot.addEventListener("mousedown", function (e) { e.preventDefault(); });
       dot.addEventListener("click", function (e) {
@@ -706,7 +976,7 @@
     });
     selToolbar.appendChild(dotsWrap);
 
-    const annotateBtn = el("button", "sel-action-btn sel-action-primary", "🖍 划线批注");
+    const annotateBtn = el("button", "sel-action-btn sel-action-primary", T.btnAnnotate);
     annotateBtn.type = "button";
     annotateBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
     annotateBtn.addEventListener("click", function (e) {
@@ -716,14 +986,14 @@
       if (!info) return;
       if (!state.user) {
         openDrawer();
-        setStatus("请先登录你的账号，登录后即可在书上保存专属划线批注", "info");
+        setStatus(T.loginBeforeAnnotate, "info");
         return;
       }
       openCreateHighlightPopover(info);
     });
     selToolbar.appendChild(annotateBtn);
 
-    const quickHlBtn = el("button", "sel-action-btn", "仅高亮");
+    const quickHlBtn = el("button", "sel-action-btn", T.btnHighlightOnly);
     quickHlBtn.type = "button";
     quickHlBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
     quickHlBtn.addEventListener("click", function (e) {
@@ -733,7 +1003,7 @@
       if (!info) return;
       if (!state.user) {
         openDrawer();
-        setStatus("请先登录你的账号后再做正文高亮", "info");
+        setStatus(T.loginBeforeHighlight, "info");
         return;
       }
       saveHighlightRecord(info, "", info.color || state.selectedColor);
@@ -750,7 +1020,7 @@
     let previewOn = false;
 
     const head = el("div", "hl-pop-header");
-    head.appendChild(el("span", "hl-pop-title", "🖍 书内划线批注（支持 Markdown & $公式$）"));
+    head.appendChild(el("span", "hl-pop-title", T.popCreateTitle));
     const closeBtn = el("button", "notes-close-btn", "✕");
     closeBtn.type = "button";
     closeBtn.addEventListener("click", closeHlPopover);
@@ -761,7 +1031,7 @@
     hlPopover.appendChild(quoteBox);
 
     const colorBar = el("div", "hl-pop-colors");
-    colorBar.appendChild(el("span", "hl-pop-color-label", "荧光色："));
+    colorBar.appendChild(el("span", "hl-pop-color-label", T.colorLabel));
     HIGHLIGHT_COLORS.forEach(function (c) {
       const dot = document.createElement("button");
       dot.type = "button";
@@ -776,7 +1046,7 @@
       });
       colorBar.appendChild(dot);
     });
-    const prevToggle = el("button", "notes-mini-btn hl-preview-toggle", "预览 MD");
+    const prevToggle = el("button", "notes-mini-btn hl-preview-toggle", T.btnPreview);
     prevToggle.type = "button";
     colorBar.appendChild(prevToggle);
     hlPopover.appendChild(colorBar);
@@ -784,7 +1054,7 @@
     const textarea = document.createElement("textarea");
     textarea.className = "notes-textarea hl-pop-textarea";
     textarea.rows = 4;
-    textarea.placeholder = "写下你对这句话的理解、推导心得或实盘感悟（支持 **粗体**、列表、$公式$；留空则为纯高亮）...";
+    textarea.placeholder = T.popCreatePlaceholder;
     hlPopover.appendChild(textarea);
 
     const previewBox = el("div", "hl-pop-preview notes-md-body");
@@ -793,25 +1063,25 @@
 
     prevToggle.addEventListener("click", function () {
       previewOn = !previewOn;
-      prevToggle.textContent = previewOn ? "返回编辑" : "预览 MD";
+      prevToggle.textContent = previewOn ? T.btnBackEdit : T.btnPreview;
       textarea.hidden = previewOn;
       previewBox.hidden = !previewOn;
       if (previewOn) {
         previewBox.innerHTML = textarea.value.trim()
           ? renderMarkdownSafe(textarea.value)
-          : '<span class="notes-md-empty">（尚未输入批注文字）</span>';
+          : '<span class="notes-md-empty">' + escapeHtml(T.emptyNotePreview) + '</span>';
       }
     });
 
     const foot = el("div", "hl-pop-actions");
-    const cancelBtn = el("button", "notes-secondary-btn", "取消");
+    const cancelBtn = el("button", "notes-secondary-btn", T.btnCancel);
     cancelBtn.type = "button";
     cancelBtn.addEventListener("click", closeHlPopover);
-    const saveBtn = el("button", "notes-primary-btn", "保存标注");
+    const saveBtn = el("button", "notes-primary-btn", T.btnSaveHl);
     saveBtn.type = "button";
     saveBtn.addEventListener("click", async function () {
       saveBtn.disabled = true;
-      saveBtn.textContent = "保存中...";
+      saveBtn.textContent = T.btnSaving;
       await saveHighlightRecord(selInfo, textarea.value, chosenColor);
       closeHlPopover();
     });
@@ -848,7 +1118,7 @@
     function renderPop() {
       hlPopover.innerHTML = "";
       const head = el("div", "hl-pop-header");
-      head.appendChild(el("span", "hl-pop-title", isEdit ? "✎ 编辑原文批注" : "💬 我的书内批注"));
+      head.appendChild(el("span", "hl-pop-title", isEdit ? T.popEditTitle : T.popViewTitle));
       const closeBtn = el("button", "notes-close-btn", "✕");
       closeBtn.type = "button";
       closeBtn.addEventListener("click", closeHlPopover);
@@ -859,7 +1129,7 @@
       hlPopover.appendChild(quoteBox);
 
       const colorBar = el("div", "hl-pop-colors");
-      colorBar.appendChild(el("span", "hl-pop-color-label", "颜色："));
+      colorBar.appendChild(el("span", "hl-pop-color-label", T.colorLabel));
       HIGHLIGHT_COLORS.forEach(function (c) {
         const dot = document.createElement("button");
         dot.type = "button";
@@ -887,19 +1157,19 @@
         if (note.content && note.content.trim()) {
           contentWrap.innerHTML = renderMarkdownSafe(note.content);
         } else {
-          contentWrap.appendChild(el("span", "notes-md-empty", "当前为纯高亮标记，点击下方「写下感悟」补充你的理解。"));
+          contentWrap.appendChild(el("span", "notes-md-empty", T.hlEmptyView));
         }
         hlPopover.appendChild(contentWrap);
 
         const foot = el("div", "hl-pop-actions");
-        const delBtn = el("button", "notes-mini-btn notes-mini-del", "删除标注");
+        const delBtn = el("button", "notes-mini-btn notes-mini-del", T.btnDeleteHl);
         delBtn.type = "button";
         delBtn.style.marginRight = "auto";
         delBtn.addEventListener("click", async function () {
           await handleDeleteNote(note.id);
           closeHlPopover();
         });
-        const editBtn = el("button", "notes-primary-btn", note.content && note.content.trim() ? "编辑批注" : "写下感悟");
+        const editBtn = el("button", "notes-primary-btn", note.content && note.content.trim() ? T.btnEditHl : T.btnAddHlNote);
         editBtn.type = "button";
         editBtn.addEventListener("click", function () {
           isEdit = true;
@@ -913,17 +1183,17 @@
         textarea.className = "notes-textarea hl-pop-textarea";
         textarea.rows = 4;
         textarea.value = note.content || "";
-        textarea.placeholder = "支持 Markdown 语法与 $LaTeX$ 公式...";
+        textarea.placeholder = T.popEditPlaceholder;
         hlPopover.appendChild(textarea);
 
         const foot = el("div", "hl-pop-actions");
-        const cancelBtn = el("button", "notes-secondary-btn", "取消");
+        const cancelBtn = el("button", "notes-secondary-btn", T.btnCancel);
         cancelBtn.type = "button";
         cancelBtn.addEventListener("click", function () {
           isEdit = false;
           renderPop();
         });
-        const saveBtn = el("button", "notes-primary-btn", "保存修改");
+        const saveBtn = el("button", "notes-primary-btn", T.btnSaveChanges);
         saveBtn.type = "button";
         saveBtn.addEventListener("click", async function () {
           saveBtn.disabled = true;
@@ -1003,7 +1273,7 @@
   });
 
   // ==================== Supabase Data Operations ====================
-  const NOTE_SELECT = "id, chapter_key, chapter_title, title, content, note_type, quote_text, quote_prefix, quote_suffix, highlight_color, created_at, updated_at";
+  const NOTE_SELECT = "id, lang, chapter_key, chapter_title, title, content, note_type, quote_text, quote_prefix, quote_suffix, highlight_color, created_at, updated_at";
 
   async function fetchNotes() {
     if (!sb || !state.user) return;
@@ -1013,12 +1283,13 @@
       const res = await sb
         .from("book_notes")
         .select(NOTE_SELECT)
+        .eq("lang", SITE_LANG)
         .order("updated_at", { ascending: false });
       if (res.error) throw res.error;
       state.notes = res.data || [];
       setStatus("", "info");
     } catch (err) {
-      setStatus("加载笔记失败：" + translateAuthError(err), "error");
+      setStatus(T.errLoadNotes + translateAuthError(err), "error");
     } finally {
       state.loading = false;
       updateFabBadge();
@@ -1035,6 +1306,7 @@
         .from("book_notes")
         .insert({
           user_id: state.user.id,
+          lang: SITE_LANG,
           chapter_key: selInfo.chapter_key,
           chapter_title: selInfo.chapter_title,
           note_type: "highlight",
@@ -1057,7 +1329,7 @@
       applyChapterHighlights();
       if (state.open) renderDrawer();
     } catch (err) {
-      window.alert("保存划线标注失败：" + translateAuthError(err));
+      window.alert(T.errSaveHl + translateAuthError(err));
     }
   }
 
@@ -1076,7 +1348,7 @@
       applyChapterHighlights();
       if (state.open) renderDrawer();
     } catch (err) {
-      window.alert("更新标注失败：" + translateAuthError(err));
+      window.alert(T.errUpdateHl + translateAuthError(err));
     }
   }
 
@@ -1084,11 +1356,11 @@
     if (!sb) return;
     const norm = normalizeAccountInput(accountRaw);
     if (norm.error) { setStatus(norm.error, "error"); return; }
-    if (!password || password.length < 6) { setStatus("密码长度至少需要 6 位", "error"); return; }
-    if (state.authMode === "register" && password !== confirmPwd) { setStatus("两次输入的密码不一致", "error"); return; }
+    if (!password || password.length < 6) { setStatus(T.errPwdShort, "error"); return; }
+    if (state.authMode === "register" && password !== confirmPwd) { setStatus(T.errPwdMismatch, "error"); return; }
 
     state.saving = true;
-    setStatus(state.authMode === "login" ? "正在登录..." : "正在创建专属账号...", "info");
+    setStatus(state.authMode === "login" ? T.signingIn : T.creatingAcc, "info");
     renderDrawer();
 
     try {
@@ -1105,11 +1377,11 @@
       if (res.error) throw res.error;
 
       if (state.authMode === "register" && !res.data.session) {
-        setStatus("账号已创建！请先在 Supabase 后台关闭 Confirm email（或查收验证邮件）后再登录", "ok");
+        setStatus(T.accCreatedNoSession, "ok");
         state.authMode = "login";
       } else {
         state.user = res.data.user || (res.data.session && res.data.session.user) || null;
-        setStatus("登录成功，已同步你的专属笔记与书内划线", "ok");
+        setStatus(T.loginSuccess, "ok");
         await fetchNotes();
       }
     } catch (err) {
@@ -1130,7 +1402,7 @@
     state.searchQuery = "";
     closeHlPopover();
     clearDomHighlights();
-    setStatus("已退出登录，当前页面已清空个人高亮与会话", "info");
+    setStatus(T.logoutSuccess, "info");
     updateFabBadge();
     renderDrawer();
   }
@@ -1141,17 +1413,17 @@
     const content = (contentInput || "").trim();
     const editingNote = state.editingId ? state.notes.find(function (n) { return n.id === state.editingId; }) : null;
     if (!editingNote && !content) {
-      setStatus("笔记正文不能为空", "error");
+      setStatus(T.errEmptyContent, "error");
       return;
     }
     if (editingNote && editingNote.note_type !== "highlight" && !content) {
-      setStatus("笔记正文不能为空", "error");
+      setStatus(T.errEmptyContent, "error");
       return;
     }
 
     const ch = getCurrentChapterInfo();
     state.saving = true;
-    setStatus("正在保存到云端...", "info");
+    setStatus(T.savingCloud, "info");
     renderStatus();
 
     try {
@@ -1166,13 +1438,14 @@
         state.notes = state.notes.map(function (n) { return n.id === state.editingId ? res.data : n; });
         state.editingId = null;
         state.editorPreview = false;
-        setStatus("笔记已更新并同步至云端", "ok");
+        setStatus(T.noteUpdated, "ok");
         applyChapterHighlights();
       } else {
         const res = await sb
           .from("book_notes")
           .insert({
             user_id: state.user.id,
+            lang: SITE_LANG,
             chapter_key: ch.key,
             chapter_title: ch.title,
             note_type: "notebook",
@@ -1184,12 +1457,12 @@
         if (res.error) throw res.error;
         state.notes.unshift(res.data);
         state.editorPreview = false;
-        setStatus("新笔记已保存至云端", "ok");
+        setStatus(T.noteSaved, "ok");
       }
       updateFabBadge();
       renderDrawer();
     } catch (err) {
-      setStatus("保存失败：" + translateAuthError(err), "error");
+      setStatus(T.errSave + translateAuthError(err), "error");
     } finally {
       state.saving = false;
       renderStatus();
@@ -1198,25 +1471,25 @@
 
   async function handleDeleteNote(noteId) {
     if (!sb || !state.user) return;
-    if (!window.confirm("确认删除这条记录？删除后无法恢复。")) return;
+    if (!window.confirm(T.confirmDelete)) return;
     try {
       const res = await sb.from("book_notes").delete().eq("id", noteId);
       if (res.error) throw res.error;
       state.notes = state.notes.filter(function (n) { return n.id !== noteId; });
       if (state.editingId === noteId) state.editingId = null;
-      setStatus("已删除", "info");
+      setStatus(T.deletedOk, "info");
       updateFabBadge();
       applyChapterHighlights();
       if (state.open) renderDrawer();
     } catch (err) {
-      setStatus("删除失败：" + translateAuthError(err), "error");
+      setStatus(T.errDelete + translateAuthError(err), "error");
     }
   }
 
   function handleExportMarkdown() {
     if (!state.user) return;
     if (!state.notes.length) {
-      setStatus("你还没有任何笔记或划线标注可导出", "info");
+      setStatus(T.nothingToExport, "info");
       return;
     }
     const username = formatDisplayUser(state.user);
@@ -1238,11 +1511,11 @@
     const nbCount = state.notes.length - hlCount;
 
     const lines = [
-      "# 《BTC 短线与波段合约量化交易认知教材》个人学习笔记与划词标注",
+      T.exportTitle,
       "",
-      "> 账号：`" + username + "`  ",
-      "> 导出日期：" + dateStr + "  ",
-      "> 统计：笔记本笔记 " + nbCount + " 条 · 书内划词标注 " + hlCount + " 条（共 " + state.notes.length + " 条）",
+      T.exportAccount + username + "`  ",
+      T.exportDate + dateStr + "  ",
+      T.exportStats(nbCount, hlCount, state.notes.length),
       "",
       "---",
       ""
@@ -1258,19 +1531,19 @@
 
       list.forEach(function (note, idx) {
         if (note.note_type === "highlight") {
-          lines.push("### 🖍 划词标注 #" + (idx + 1) + "（" + formatTime(note.updated_at || note.created_at) + "）");
+          lines.push(T.exportHlHead + (idx + 1) + " (" + formatTime(note.updated_at || note.created_at) + ")");
           lines.push("");
-          lines.push("> **原文摘录**：" + note.quote_text.replace(/\n+/g, " "));
+          lines.push(T.exportQuote + note.quote_text.replace(/\n+/g, " "));
           lines.push("");
           if (note.content && note.content.trim()) {
             lines.push(note.content);
             lines.push("");
           }
         } else {
-          const heading = note.title ? "📓 " + (idx + 1) + ". " + note.title : "📓 章节笔记 #" + (idx + 1);
+          const heading = note.title ? "📓 " + (idx + 1) + ". " + note.title : T.exportNbHead + (idx + 1);
           lines.push("### " + heading);
           lines.push("");
-          lines.push("> 记录时间：" + formatTime(note.updated_at || note.created_at));
+          lines.push(T.exportRecordedAt + formatTime(note.updated_at || note.created_at));
           lines.push("");
           lines.push(note.content);
           lines.push("");
@@ -1284,12 +1557,12 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "BTC量化教材笔记_" + username.replace(/[^a-zA-Z0-9_\u4e00-\u9fff-]/g, "_") + "_" + dateStr + ".md";
+    a.download = T.exportFilenamePrefix + username.replace(/[^a-zA-Z0-9_\u4e00-\u9fff-]/g, "_") + "_" + dateStr + ".md";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    setStatus("已导出 " + state.notes.length + " 条笔记与标注为 Markdown 文件", "ok");
+    setStatus(T.exportedOk(state.notes.length), "ok");
   }
 
   // ==================== Drawer Rendering ====================
@@ -1317,7 +1590,8 @@
   function buildHeader() {
     const header = el("div", "notes-drawer-header");
     const left = el("div", "notes-header-left");
-    left.appendChild(el("span", "notes-header-title", "✎ 云端笔记 & 标注"));
+    left.appendChild(el("span", "notes-header-title", T.headerTitle));
+    left.appendChild(el("span", "notes-user-pill", T.langBadge));
     if (state.user) {
       left.appendChild(el("span", "notes-user-pill", "@" + formatDisplayUser(state.user)));
     }
@@ -1325,12 +1599,12 @@
 
     const actions = el("div", "notes-header-actions");
     if (state.user) {
-      const exportBtn = el("button", "notes-icon-btn", "导出 .md");
+      const exportBtn = el("button", "notes-icon-btn", T.exportBtn);
       exportBtn.type = "button";
       exportBtn.addEventListener("click", handleExportMarkdown);
       actions.appendChild(exportBtn);
 
-      const logoutBtn = el("button", "notes-icon-btn notes-btn-danger-ghost", "退出");
+      const logoutBtn = el("button", "notes-icon-btn notes-btn-danger-ghost", T.logoutBtn);
       logoutBtn.type = "button";
       logoutBtn.addEventListener("click", handleLogout);
       actions.appendChild(logoutBtn);
@@ -1338,7 +1612,7 @@
 
     const closeBtn = el("button", "notes-close-btn", "✕");
     closeBtn.type = "button";
-    closeBtn.setAttribute("aria-label", "关闭笔记面板");
+    closeBtn.setAttribute("aria-label", T.closeDrawerAria);
     closeBtn.addEventListener("click", closeDrawer);
     actions.appendChild(closeBtn);
 
@@ -1349,14 +1623,14 @@
   function buildDiagnosticView() {
     const wrap = el("div", "notes-setup-card");
     if (sdkStatus === "loading") {
-      wrap.appendChild(el("h3", "notes-card-title", "正在连接云端笔记服务..."));
-      wrap.appendChild(el("p", "notes-card-desc", "正在加载 Supabase 客户端 SDK，请稍候 1~2 秒。"));
+      wrap.appendChild(el("h3", "notes-card-title", T.diagLoadingTitle));
+      wrap.appendChild(el("p", "notes-card-desc", T.diagLoadingDesc));
       return wrap;
     }
     if (sdkStatus === "sdk_failed") {
-      wrap.appendChild(el("h3", "notes-card-title", "云端 SDK 加载失败"));
-      wrap.appendChild(el("p", "notes-card-desc", "已检测到你的 Supabase 配置，但当前网络未能从 CDN（jsdelivr / unpkg）拉取 Supabase JS SDK。请检查网络连接后点击下方重试。"));
-      const retryBtn = el("button", "notes-primary-btn", "重新连接云端服务");
+      wrap.appendChild(el("h3", "notes-card-title", T.diagFailedTitle));
+      wrap.appendChild(el("p", "notes-card-desc", T.diagFailedDesc));
+      const retryBtn = el("button", "notes-primary-btn", T.diagRetryBtn);
       retryBtn.type = "button";
       retryBtn.addEventListener("click", async function () {
         sdkStatus = "loading";
@@ -1366,18 +1640,18 @@
       wrap.appendChild(retryBtn);
       return wrap;
     }
-    wrap.appendChild(el("h3", "notes-card-title", "尚未检测到 Supabase 配置"));
-    wrap.appendChild(el("p", "notes-card-desc", "请确认已将最新的 assets/notes-config.js 上传到 GitHub 仓库并按 Ctrl+Shift+R 强制刷新页面缓存。"));
+    wrap.appendChild(el("h3", "notes-card-title", T.diagNoCfgTitle));
+    wrap.appendChild(el("p", "notes-card-desc", T.diagNoCfgDesc));
     return wrap;
   }
 
   function buildAuthView() {
     const wrap = el("div", "notes-auth-wrap");
     const modeTabs = el("div", "notes-tabs");
-    const loginTab = el("button", "notes-tab" + (state.authMode === "login" ? " active" : ""), "账号登录");
+    const loginTab = el("button", "notes-tab" + (state.authMode === "login" ? " active" : ""), T.tabLogin);
     loginTab.type = "button";
     loginTab.addEventListener("click", function () { state.authMode = "login"; setStatus("", "info"); renderDrawer(); });
-    const regTab = el("button", "notes-tab" + (state.authMode === "register" ? " active" : ""), "注册新账号");
+    const regTab = el("button", "notes-tab" + (state.authMode === "register" ? " active" : ""), T.tabRegister);
     regTab.type = "button";
     regTab.addEventListener("click", function () { state.authMode = "register"; setStatus("", "info"); renderDrawer(); });
     modeTabs.appendChild(loginTab);
@@ -1388,31 +1662,29 @@
       el(
         "p",
         "notes-auth-hint",
-        state.authMode === "login"
-          ? "登录你的专属账号后，既可在右侧记 Markdown 笔记本，也可直接在书页上划选文字做高亮与气泡批注。"
-          : "注册专属账号（支持纯用户名如 tiger 或邮箱），每个账号的笔记本与书内划线完全隔离、互不可见。"
+        state.authMode === "login" ? T.authHintLogin : T.authHintReg
       )
     );
 
     const form = document.createElement("form");
     form.className = "notes-auth-form";
 
-    const accLabel = el("label", "notes-label", "账号（用户名或邮箱）");
+    const accLabel = el("label", "notes-label", T.lblAccount);
     const accInput = document.createElement("input");
     accInput.className = "notes-input";
     accInput.type = "text";
     accInput.autocomplete = "username";
-    accInput.placeholder = "例如：tiger 或 you@example.com";
+    accInput.placeholder = T.phAccount;
     accInput.required = true;
     accLabel.appendChild(accInput);
     form.appendChild(accLabel);
 
-    const pwdLabel = el("label", "notes-label", "密码（至少 6 位）");
+    const pwdLabel = el("label", "notes-label", T.lblPassword);
     const pwdInput = document.createElement("input");
     pwdInput.className = "notes-input";
     pwdInput.type = "password";
     pwdInput.autocomplete = state.authMode === "login" ? "current-password" : "new-password";
-    pwdInput.placeholder = "请输入密码";
+    pwdInput.placeholder = T.phPassword;
     pwdInput.minLength = 6;
     pwdInput.required = true;
     pwdLabel.appendChild(pwdInput);
@@ -1420,12 +1692,12 @@
 
     let confirmInput = null;
     if (state.authMode === "register") {
-      const cLabel = el("label", "notes-label", "确认密码");
+      const cLabel = el("label", "notes-label", T.lblConfirmPwd);
       confirmInput = document.createElement("input");
       confirmInput.className = "notes-input";
       confirmInput.type = "password";
       confirmInput.autocomplete = "new-password";
-      confirmInput.placeholder = "请再次输入密码";
+      confirmInput.placeholder = T.phConfirmPwd;
       confirmInput.minLength = 6;
       confirmInput.required = true;
       cLabel.appendChild(confirmInput);
@@ -1435,7 +1707,7 @@
     const submitBtn = el(
       "button",
       "notes-primary-btn",
-      state.saving ? "处理中..." : (state.authMode === "login" ? "登录并同步笔记" : "注册并开始记笔记")
+      state.saving ? T.btnProcessing : (state.authMode === "login" ? T.btnLoginSubmit : T.btnRegSubmit)
     );
     submitBtn.type = "submit";
     submitBtn.disabled = state.saving;
@@ -1455,9 +1727,9 @@
     const nbCnt = list.length - hlCnt;
     const bar = el("div", "notes-filter-bar");
     [
-      { id: "all", text: "全部 (" + list.length + ")" },
-      { id: "notebook", text: "📓 笔记本 (" + nbCnt + ")" },
-      { id: "highlight", text: "🖍 书内标注 (" + hlCnt + ")" }
+      { id: "all", text: T.filterAll + " (" + list.length + ")" },
+      { id: "notebook", text: T.filterNb + " (" + nbCnt + ")" },
+      { id: "highlight", text: T.filterHl + " (" + hlCnt + ")" }
     ].forEach(function (f) {
       const btn = el("button", "notes-filter-pill" + (state.typeFilter === f.id ? " active" : ""), f.text);
       btn.type = "button";
@@ -1474,7 +1746,7 @@
     const isHl = note.note_type === "highlight";
     const card = el("div", "notes-item-card" + (isHl ? " notes-item-hl" : "") + (state.editingId === note.id ? " editing" : ""));
     const top = el("div", "notes-item-top");
-    const badgeText = isHl ? "🖍 书内标注" : "📓 笔记本";
+    const badgeText = isHl ? T.tagHl : T.tagNb;
     const titleWrap = el("div", "notes-item-title-wrap");
     titleWrap.appendChild(el("span", "notes-type-tag" + (isHl ? " tag-hl" : " tag-nb"), badgeText));
     if (note.title) {
@@ -1498,12 +1770,12 @@
       body.innerHTML = renderMarkdownSafe(note.content);
       card.appendChild(body);
     } else if (isHl) {
-      card.appendChild(el("div", "notes-md-empty", "（纯高亮标记，点「编辑」可补充感悟）"));
+      card.appendChild(el("div", "notes-md-empty", T.hlCardEmpty));
     }
 
     const foot = el("div", "notes-item-actions");
     if (isHl) {
-      const locBtn = el("button", "notes-mini-btn notes-mini-jump", "定位原文 ↗");
+      const locBtn = el("button", "notes-mini-btn notes-mini-jump", T.btnLocate);
       locBtn.type = "button";
       locBtn.addEventListener("click", function () {
         const ch = getCurrentChapterInfo();
@@ -1523,7 +1795,7 @@
       });
       foot.appendChild(locBtn);
     } else if (showChapterJump) {
-      const jumpBtn = el("button", "notes-mini-btn notes-mini-jump", "跳转该章 →");
+      const jumpBtn = el("button", "notes-mini-btn notes-mini-jump", T.btnJumpCh);
       jumpBtn.type = "button";
       jumpBtn.addEventListener("click", function () {
         window.location.hash = note.chapter_key === "HOME" ? "#/" : "#/" + note.chapter_key;
@@ -1534,7 +1806,7 @@
       foot.appendChild(jumpBtn);
     }
 
-    const editBtn = el("button", "notes-mini-btn", "编辑");
+    const editBtn = el("button", "notes-mini-btn", T.btnEdit);
     editBtn.type = "button";
     editBtn.addEventListener("click", function () {
       state.editingId = note.id;
@@ -1547,7 +1819,7 @@
     });
     foot.appendChild(editBtn);
 
-    const delBtn = el("button", "notes-mini-btn notes-mini-del", "删除");
+    const delBtn = el("button", "notes-mini-btn notes-mini-del", T.btnDelete);
     delBtn.type = "button";
     delBtn.addEventListener("click", function () { handleDeleteNote(note.id); });
     foot.appendChild(delBtn);
@@ -1570,10 +1842,10 @@
     const chapterNotes = state.notes.filter(function (n) { return n.chapter_key === ch.key; });
 
     const tabs = el("div", "notes-tabs");
-    const chTab = el("button", "notes-tab" + (state.activeTab === "chapter" ? " active" : ""), "本章记录 (" + chapterNotes.length + ")");
+    const chTab = el("button", "notes-tab" + (state.activeTab === "chapter" ? " active" : ""), T.tabChapter + " (" + chapterNotes.length + ")");
     chTab.type = "button";
     chTab.addEventListener("click", function () { state.activeTab = "chapter"; renderDrawer(); });
-    const allTab = el("button", "notes-tab" + (state.activeTab === "all" ? " active" : ""), "全书总览 (" + state.notes.length + ")");
+    const allTab = el("button", "notes-tab" + (state.activeTab === "all" ? " active" : ""), T.tabAll + " (" + state.notes.length + ")");
     allTab.type = "button";
     allTab.addEventListener("click", function () { state.activeTab = "all"; renderDrawer(); });
     tabs.appendChild(chTab);
@@ -1583,7 +1855,7 @@
     if (state.activeTab === "chapter") {
       const tipBar = el("div", "notes-chapter-pill");
       tipBar.appendChild(el("span", "notes-chapter-dot", "●"));
-      tipBar.appendChild(el("span", "", ch.title + " · 支持 Markdown & $公式$，正文划词可直接标注"));
+      tipBar.appendChild(el("span", "", ch.title + T.chTipSuffix));
       wrap.appendChild(tipBar);
 
       const editingNote = state.editingId ? state.notes.find(function (n) { return n.id === state.editingId; }) : null;
@@ -1598,14 +1870,14 @@
       const titleInput = document.createElement("input");
       titleInput.className = "notes-input notes-title-input";
       titleInput.type = "text";
-      titleInput.placeholder = "标题/小节标签（选填，例如：2.1 凯利公式体会）";
+      titleInput.placeholder = T.phTitle;
       titleInput.value = editingNote ? (editingNote.title || "") : "";
       editor.appendChild(titleInput);
 
       const contentArea = document.createElement("textarea");
       contentArea.className = "notes-textarea";
       contentArea.rows = 4;
-      contentArea.placeholder = "支持 Markdown（**粗体**、- 列表、`代码`、> 引用）与 $LaTeX$ 公式，Ctrl+Enter 快捷保存...";
+      contentArea.placeholder = T.phContent;
       contentArea.value = editingNote ? (editingNote.content || "") : "";
       contentArea.hidden = state.editorPreview;
       editor.appendChild(contentArea);
@@ -1615,35 +1887,35 @@
       if (state.editorPreview) {
         previewArea.innerHTML = contentArea.value.trim()
           ? renderMarkdownSafe(contentArea.value)
-          : '<span class="notes-md-empty">（尚未输入正文）</span>';
+          : '<span class="notes-md-empty">' + escapeHtml(T.emptyEditorPreview) + '</span>';
       }
       editor.appendChild(previewArea);
 
       const btnRow = el("div", "notes-editor-actions");
-      const previewBtn = el("button", "notes-mini-btn", state.editorPreview ? "返回编辑" : "预览 MD");
+      const previewBtn = el("button", "notes-mini-btn", state.editorPreview ? T.btnBackEdit : T.btnPreview);
       previewBtn.type = "button";
       previewBtn.style.marginRight = "auto";
       previewBtn.addEventListener("click", function () {
         state.editorPreview = !state.editorPreview;
         contentArea.hidden = state.editorPreview;
         previewArea.hidden = !state.editorPreview;
-        previewBtn.textContent = state.editorPreview ? "返回编辑" : "预览 MD";
+        previewBtn.textContent = state.editorPreview ? T.btnBackEdit : T.btnPreview;
         if (state.editorPreview) {
           previewArea.innerHTML = contentArea.value.trim()
             ? renderMarkdownSafe(contentArea.value)
-            : '<span class="notes-md-empty">（尚未输入正文）</span>';
+            : '<span class="notes-md-empty">' + escapeHtml(T.emptyEditorPreview) + '</span>';
         }
       });
       btnRow.appendChild(previewBtn);
 
       if (editingNote) {
-        const cancelBtn = el("button", "notes-secondary-btn", "取消");
+        const cancelBtn = el("button", "notes-secondary-btn", T.btnCancel);
         cancelBtn.type = "button";
         cancelBtn.addEventListener("click", function () { state.editingId = null; state.editorPreview = false; renderDrawer(); });
         btnRow.appendChild(cancelBtn);
       }
 
-      const saveBtn = el("button", "notes-primary-btn", editingNote ? "保存修改" : "保存笔记本笔记");
+      const saveBtn = el("button", "notes-primary-btn", editingNote ? T.btnSaveChanges : T.btnSaveNb);
       saveBtn.type = "button";
       saveBtn.disabled = state.saving;
       saveBtn.addEventListener("click", function () {
@@ -1664,11 +1936,9 @@
       const filteredCh = applyTypeFilter(chapterNotes);
       const listWrap = el("div", "notes-list");
       if (state.loading) {
-        listWrap.appendChild(el("div", "notes-empty", "正在从云端同步笔记与划线标注..."));
+        listWrap.appendChild(el("div", "notes-empty", T.syncingList));
       } else if (filteredCh.length === 0) {
-        listWrap.appendChild(
-          el("div", "notes-empty", "本章暂无记录。你可以在上方写笔记本笔记，或直接用鼠标/手指划选教材正文做高亮批注。")
-        );
+        listWrap.appendChild(el("div", "notes-empty", T.emptyChList));
       } else {
         filteredCh.forEach(function (note) { listWrap.appendChild(buildNoteCard(note, false)); });
       }
@@ -1677,7 +1947,7 @@
       const searchBox = document.createElement("input");
       searchBox.className = "notes-input notes-search-input";
       searchBox.type = "search";
-      searchBox.placeholder = "🔍 筛选全书笔记与原文划词摘录...";
+      searchBox.placeholder = T.phSearch;
       searchBox.value = state.searchQuery;
       searchBox.addEventListener("input", function () {
         state.searchQuery = searchBox.value;
@@ -1697,7 +1967,7 @@
   function renderAllNotesList(container) {
     container.innerHTML = "";
     if (state.loading) {
-      container.appendChild(el("div", "notes-empty", "正在从云端同步..."));
+      container.appendChild(el("div", "notes-empty", T.syncingShort));
       return;
     }
     const q = (state.searchQuery || "").trim().toLowerCase();
@@ -1708,7 +1978,7 @@
     });
 
     if (filtered.length === 0) {
-      container.appendChild(el("div", "notes-empty", q ? "未找到匹配的笔记或划词标注。" : "暂无记录。"));
+      container.appendChild(el("div", "notes-empty", q ? T.emptySearch : T.emptyAll));
       return;
     }
 

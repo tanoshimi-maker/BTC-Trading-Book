@@ -1546,6 +1546,237 @@
       box-shadow: none;
     }
 
+
+    /* ========================= 语言切换按钮 (中文 / EN) ========================= */
+    #acid-lang-toggle {
+      position: fixed;
+      top: 12px;
+      right: 146px;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      background: rgba(8, 8, 14, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--acid-cyan);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(0, 240, 255, 0.16);
+      transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #acid-lang-toggle:hover {
+      background: var(--acid-cyan);
+      color: #050508;
+      border-color: var(--acid-cyan);
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.55);
+    }
+    html[data-theme="light"] #acid-lang-toggle {
+      background: #0B0B10;
+      color: #00F0FF;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 3px 3px 0 #00F0FF, 0 6px 16px rgba(11, 11, 16, 0.18);
+    }
+    html[data-theme="light"] #acid-lang-toggle:hover {
+      background: #6D18FF;
+      color: #FFFFFF;
+      border-color: #0B0B10;
+      box-shadow: 3px 3px 0 #0B0B10, 0 0 18px rgba(109, 24, 255, 0.35);
+    }
+
+    /* ========================= 作者 X (Twitter) 关注入口 ========================= */
+    .acid-x-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .acid-btn-x .acid-x-icon {
+      width: 14px;
+      height: 14px;
+    }
+    #acid-x-link {
+      position: fixed;
+      top: 12px;
+      right: 214px;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 31, 143, 0.55);
+      background: rgba(8, 8, 14, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #F4F5FA !important;
+      text-decoration: none !important;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(255, 31, 143, 0.16);
+      transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    #acid-x-link:hover {
+      background: var(--acid-magenta);
+      color: #FFFFFF !important;
+      border-color: var(--acid-magenta);
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(255, 31, 143, 0.55);
+    }
+    html[data-theme="light"] #acid-x-link {
+      background: #0B0B10;
+      color: #FFFFFF !important;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 3px 3px 0 #FF1F8F, 0 6px 16px rgba(11, 11, 16, 0.18);
+    }
+    html[data-theme="light"] #acid-x-link:hover {
+      background: #FF1F8F;
+      color: #FFFFFF !important;
+      border-color: #0B0B10;
+      box-shadow: 3px 3px 0 #0B0B10, 0 0 18px rgba(255, 31, 143, 0.35);
+    }
+    .acid-btn-x {
+      background: rgba(10, 10, 18, 0.92) !important;
+      color: #FFFFFF !important;
+      border: 1.5px solid rgba(255, 31, 143, 0.72) !important;
+      box-shadow: 0 0 18px rgba(255, 31, 143, 0.22);
+    }
+    .acid-btn-x:hover {
+      background: var(--acid-magenta) !important;
+      color: #FFFFFF !important;
+      border-color: var(--acid-magenta) !important;
+      box-shadow: 0 0 26px rgba(255, 31, 143, 0.52);
+    }
+    html[data-theme="light"] .acid-btn-x {
+      background: #0B0B10 !important;
+      color: #FFFFFF !important;
+      border: 1.5px solid #0B0B10 !important;
+      box-shadow: 4px 4px 0 #FF1F8F;
+    }
+    html[data-theme="light"] .acid-btn-x:hover {
+      background: #FF1F8F !important;
+      color: #FFFFFF !important;
+      border-color: #0B0B10 !important;
+      box-shadow: 4px 4px 0 #0B0B10;
+    }
+    .acid-sidebar-x-wrap {
+      padding: 12px 16px 18px;
+      margin-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    .acid-sidebar-x-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 31, 143, 0.48);
+      background: rgba(255, 31, 143, 0.1);
+      color: #F4F5FA !important;
+      text-decoration: none !important;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .acid-sidebar-x-link:hover {
+      background: var(--acid-magenta);
+      color: #FFFFFF !important;
+      border-color: var(--acid-magenta);
+    }
+    html[data-theme="light"] .acid-sidebar-x-wrap {
+      border-top: 1px dashed rgba(11, 11, 16, 0.18);
+    }
+    html[data-theme="light"] .acid-sidebar-x-link {
+      background: #0B0B10;
+      color: #FFFFFF !important;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 3px 3px 0 #FF1F8F;
+    }
+    html[data-theme="light"] .acid-sidebar-x-link:hover {
+      background: #FF1F8F;
+      color: #FFFFFF !important;
+      box-shadow: 3px 3px 0 #0B0B10;
+    }
+
+    /* ========================= README 视觉增强（Banner / 徽章 / 折叠卡片） ========================= */
+    .markdown-section img[src*="readme-hero-banner"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(204, 255, 0, 0.25);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 240, 255, 0.12);
+    }
+    html[data-theme="light"] .markdown-section img[src*="readme-hero-banner"] {
+      border: 1.5px solid #0B0B10;
+      box-shadow: 6px 6px 0 #0B0B10, 0 14px 32px rgba(11, 11, 16, 0.12);
+    }
+    .markdown-section img[src*="shields.io"] {
+      display: inline-block;
+      margin: 3px 4px;
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+    .markdown-section details {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(14, 14, 24, 0.72);
+    }
+    .markdown-section details > summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 700;
+      color: var(--acid-lime);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .markdown-section details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .markdown-section details > summary::before {
+      content: "▸";
+      color: var(--acid-cyan);
+      transition: transform 0.18s ease;
+    }
+    .markdown-section details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+    .markdown-section details[open] > summary {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    html[data-theme="light"] .markdown-section details {
+      background: #FFFFFF;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 4px 4px 0 #CCFF00;
+    }
+    html[data-theme="light"] .markdown-section details > summary {
+      color: #0B0B10;
+    }
+    html[data-theme="light"] .markdown-section details > summary::before {
+      color: #6D18FF;
+    }
+    html[data-theme="light"] .markdown-section details[open] > summary {
+      border-bottom: 1px dashed rgba(11, 11, 16, 0.18);
+    }
+
     /* =====================================================================
        LIGHT ACID GRAPHICS (亮色酸性风格 · 银白反光铬纸 × 电光酸绿 × 紫外霓虹)
        高对比纯黑正文 + 虹彩白银海报质感 + 荧光酸绿撞色标签
@@ -1905,6 +2136,15 @@
       box-shadow: none;
     }
 
+    html[data-theme="light"] .markdown-section h1 a,
+    html[data-theme="light"] .markdown-section h1 a span,
+    html[data-theme="light"] .markdown-section h2 a,
+    html[data-theme="light"] .markdown-section h2 a span,
+    html[data-theme="light"] .markdown-section h3 a,
+    html[data-theme="light"] .markdown-section h3 a span {
+      color: #090910 !important;
+    }
+
     html[data-theme="light"] .markdown-section h3 {
       color: #0F111A;
       border-left-color: #6D18FF;
@@ -2133,7 +2373,7 @@
         left: 0;
         right: 0;
         height: 52px;
-        padding: 0 116px 0 96px;
+        padding: 0 180px 0 98px;
         background: rgba(6, 6, 12, 0.88);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
@@ -2246,6 +2486,27 @@
         content: "✕";
         font-size: 16px;
         font-weight: 700;
+      }
+      .acid-x-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .acid-btn-x .acid-x-icon {
+      width: 14px;
+      height: 14px;
+    }
+    #acid-x-link {
+        display: none !important;
+      }
+      #acid-lang-toggle {
+        top: 9px !important;
+        right: 128px !important;
+        height: 34px !important;
+        padding: 0 9px !important;
+        font-size: 11px !important;
+        z-index: 1000 !important;
       }
       /* 右上角主题切换按钮贴合顶部导航栏 */
       #acid-theme-toggle {
@@ -3338,6 +3599,8 @@
     <span id="acid-mobile-title">BTC 量化交易认知教材</span>
   </header>
   <div id="acid-mobile-backdrop" aria-hidden="true"></div>
+  <a id="acid-x-link" href="https://x.com/0xRoven" target="_blank" rel="noopener noreferrer" title="在 X 上关注作者 @0xRoven" aria-label="在 X 上关注作者 @0xRoven"><svg class="acid-x-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@0xRoven</span></a>
+  <button id="acid-lang-toggle" type="button" data-target="en/index.html" title="Switch to English edition" aria-label="Switch to English edition">EN</button>
   <button id="acid-theme-toggle" type="button" title="切换暗色 / 亮色酸性风格" aria-label="切换暗色或亮色酸性风格">
     <span class="theme-dot" aria-hidden="true"></span>
     <span class="theme-label">LIGHT ACID</span>
@@ -3488,6 +3751,15 @@
           brandStar.className = "acid-brand-star";
           brandStar.setAttribute("aria-hidden", "true");
           brandLink.appendChild(brandStar);
+        }
+
+        // 1b. 侧栏底部作者 X 账号入口（移动端与桌面端均直达）
+        const sidebarRootEl = document.querySelector(".sidebar");
+        if (sidebarRootEl && !sidebarRootEl.querySelector(".acid-sidebar-x-wrap")) {
+          const xWrap = document.createElement("div");
+          xWrap.className = "acid-sidebar-x-wrap";
+          xWrap.innerHTML = '<a class="acid-sidebar-x-link" href="https://x.com/0xRoven" target="_blank" rel="noopener noreferrer"><svg class="acid-x-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>关注作者 @0xRoven</span></a>';
+          sidebarRootEl.appendChild(xWrap);
         }
 
         // 2. 首页 Hero 视觉层与追光交互
@@ -3671,6 +3943,18 @@
       plugins: [katexProtectAndRenderPlugin, acidBookPlugin]
     };
 
+
+    // 语言切换：保留当前章节路由，仅切换文字语言
+    (function () {
+      var langBtn = document.getElementById("acid-lang-toggle");
+      if (!langBtn) return;
+      langBtn.addEventListener("click", function () {
+        var target = langBtn.getAttribute("data-target");
+        var hash = window.location.hash || "";
+        window.location.href = target + hash;
+      });
+    })();
+
     // 顶部酸性进度条 + 回到顶部按钮 + 暗色/亮色酸性主题切换
     (function () {
       const bar = document.getElementById("reading-progress-bar");
@@ -3761,7 +4045,7 @@
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.js"></script>
   <!-- 多用户云端读书笔记与书内划词标注（Supabase Auth + RLS 行级硬隔离） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/notes-config.js?v=20261229c"></script>
-  <script src="assets/notes-app.js?v=20261229c"></script>
+  <script src="assets/notes-config.js?v=20261229d"></script>
+  <script src="assets/notes-app.js?v=20261229d"></script>
 </body>
 </html>
