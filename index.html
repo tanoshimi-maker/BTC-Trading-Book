@@ -2995,6 +2995,325 @@
       }
     }
 
+    /* ========================= 书内划线高亮、悬浮批注气泡 & Markdown 笔记渲染 ========================= */
+    mark.acid-hl {
+      border-radius: 3px;
+      padding: 1px 2px;
+      cursor: pointer;
+      color: inherit;
+      transition: filter 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    mark.acid-hl-lime {
+      background: rgba(204, 255, 0, 0.26);
+      border-bottom: 2px solid #CCFF00;
+    }
+    mark.acid-hl-cyan {
+      background: rgba(0, 240, 255, 0.22);
+      border-bottom: 2px solid #00F0FF;
+    }
+    mark.acid-hl-magenta {
+      background: rgba(255, 77, 166, 0.26);
+      border-bottom: 2px solid #FF4DA6;
+    }
+    mark.acid-hl-amber {
+      background: rgba(255, 200, 61, 0.26);
+      border-bottom: 2px solid #FFC83D;
+    }
+
+    mark.acid-hl:hover {
+      filter: brightness(1.18);
+    }
+
+    mark.acid-hl-pulse {
+      box-shadow: 0 0 0 3px #CCFF00, 0 0 22px rgba(204, 255, 0, 0.85);
+    }
+
+    .acid-hl-comment-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      margin-left: 3px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: #0B0B10;
+      border: 1px solid rgba(204, 255, 0, 0.65);
+      vertical-align: super;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    html[data-theme="light"] mark.acid-hl-lime { background: rgba(204, 255, 0, 0.56); border-bottom-color: #6B8A00; color: #0B0B10; }
+    html[data-theme="light"] mark.acid-hl-cyan { background: rgba(0, 224, 255, 0.28); border-bottom-color: #008299; color: #0B0B10; }
+    html[data-theme="light"] mark.acid-hl-magenta { background: rgba(255, 77, 166, 0.24); border-bottom-color: #C40066; color: #0B0B10; }
+    html[data-theme="light"] mark.acid-hl-amber { background: rgba(255, 204, 51, 0.42); border-bottom-color: #B87400; color: #0B0B10; }
+
+    /* 划词悬浮工具条 */
+    #acid-sel-toolbar {
+      position: fixed;
+      z-index: 1400;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(10, 10, 18, 0.96);
+      border: 1.5px solid var(--acid-lime);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 18px rgba(204, 255, 0, 0.24);
+      font-family: var(--font-body);
+    }
+
+    #acid-sel-toolbar[hidden] { display: none !important; }
+
+    .sel-color-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding-right: 4px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .sel-color-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sel-color-dot:hover { transform: scale(1.16); }
+    .sel-color-dot.active { border-color: #FFFFFF; box-shadow: 0 0 0 1.5px #0B0B10; transform: scale(1.12); }
+    .sel-dot-lime { background: #CCFF00; }
+    .sel-dot-cyan { background: #00F0FF; }
+    .sel-dot-magenta { background: #FF4DA6; }
+    .sel-dot-amber { background: #FFC83D; }
+
+    .sel-action-btn {
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sel-action-primary {
+      background: var(--acid-lime);
+      color: #050508;
+      border-color: var(--acid-lime);
+    }
+
+    /* 原文气泡批注弹窗 */
+    #acid-hl-popover {
+      position: fixed;
+      z-index: 1420;
+      width: 370px;
+      max-width: calc(100vw - 24px);
+      background: #0B0B14;
+      color: var(--ink);
+      border: 1.5px solid var(--acid-lime);
+      border-radius: 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.8), 0 0 22px rgba(204, 255, 0, 0.18);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: var(--font-body);
+    }
+
+    #acid-hl-popover[hidden] { display: none !important; }
+
+    #acid-hl-popover.hl-mobile-sheet {
+      left: 10px !important;
+      right: 10px !important;
+      bottom: 12px !important;
+      top: auto !important;
+      width: auto !important;
+      max-width: none !important;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+
+    .hl-pop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hl-pop-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--acid-lime);
+    }
+
+    .hl-pop-quote,
+    .hl-card-quote {
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: #EEF2FB;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3.5px solid #CCFF00;
+      border-radius: 0 7px 7px 0;
+      padding: 6px 10px;
+      word-break: break-word;
+    }
+
+    .hl-quote-lime { border-left-color: #CCFF00; }
+    .hl-quote-cyan { border-left-color: #00F0FF; }
+    .hl-quote-magenta { border-left-color: #FF4DA6; }
+    .hl-quote-amber { border-left-color: #FFC83D; }
+
+    .hl-pop-colors {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hl-pop-color-label {
+      font-size: 11.5px;
+      color: #9CA6BE;
+      font-weight: 600;
+    }
+
+    .hl-pop-time {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #8C96B0;
+    }
+
+    .hl-preview-toggle { margin-left: auto; }
+
+    .hl-pop-body,
+    .hl-pop-preview,
+    .notes-editor-preview {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #12111D;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hl-pop-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 笔记类型筛选栏与徽章 */
+    .notes-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .notes-filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #12111D;
+      color: #C7D0E4;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notes-filter-pill.active {
+      background: rgba(204, 255, 0, 0.2);
+      border-color: var(--acid-lime);
+      color: var(--acid-lime);
+    }
+
+    .notes-item-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .notes-type-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-nb { background: rgba(0, 240, 255, 0.15); color: #7DF5FF; border: 1px solid rgba(0, 240, 255, 0.4); }
+    .tag-hl { background: rgba(204, 255, 0, 0.16); color: #DCFF52; border: 1px solid rgba(204, 255, 0, 0.45); }
+
+    /* 笔记内 Markdown + KaTeX 渲染样式 */
+    .notes-md-body { font-size: 13.2px; line-height: 1.68; color: #DDE3F2; word-break: break-word; }
+    .notes-md-p { margin: 0 0 6px; }
+    .notes-md-p:last-child { margin-bottom: 0; }
+    .notes-md-h { font-weight: 800; color: #FFFFFF; margin: 6px 0 4px; }
+    .notes-md-h1 { font-size: 15px; }
+    .notes-md-h2 { font-size: 14px; color: var(--acid-lime); }
+    .notes-md-h3, .notes-md-h4 { font-size: 13.5px; color: var(--acid-cyan); }
+    .notes-md-list { margin: 4px 0 6px; padding-left: 18px; }
+    .notes-md-list li { margin: 2px 0; }
+    .notes-md-quote { margin: 4px 0 6px; padding: 4px 9px; border-left: 3px solid var(--acid-violet); background: rgba(138, 43, 255, 0.14); border-radius: 0 6px 6px 0; }
+    .notes-md-code { font-family: var(--font-mono); font-size: 0.88em; background: rgba(138, 43, 255, 0.24); color: #E2FF70; padding: 1px 5px; border-radius: 4px; }
+    .notes-md-pre { margin: 6px 0; padding: 8px 10px; border-radius: 7px; background: #040408; color: #EDF2FC; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; }
+    .notes-md-math-block { overflow-x: auto; padding: 6px 4px; margin: 4px 0; }
+    .notes-md-link { color: var(--acid-cyan); text-decoration: underline; }
+    .notes-md-empty { font-size: 12px; color: #8C96B0; font-style: italic; }
+
+    /* 亮色模式批注气泡与 Markdown 渲染适配 */
+    html[data-theme="light"] #acid-hl-popover {
+      background: #FFFFFF;
+      color: #171923;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 5px 5px 0 #0B0B10, 0 14px 34px rgba(11, 11, 16, 0.2);
+    }
+    html[data-theme="light"] .hl-pop-title { color: #5D12E0; }
+    html[data-theme="light"] .hl-pop-quote,
+    html[data-theme="light"] .hl-card-quote {
+      color: #1D2130;
+      background: #F4F5FB;
+    }
+    html[data-theme="light"] .hl-pop-body,
+    html[data-theme="light"] .hl-pop-preview,
+    html[data-theme="light"] .notes-editor-preview {
+      background: #F8F9FD;
+      border-color: rgba(11, 11, 16, 0.16);
+    }
+    html[data-theme="light"] .notes-filter-pill {
+      background: #FFFFFF;
+      color: #363C50;
+      border: 1.5px solid rgba(11, 11, 16, 0.35);
+    }
+    html[data-theme="light"] .notes-filter-pill.active {
+      background: #0B0B10;
+      color: #CCFF00;
+      border-color: #0B0B10;
+    }
+    html[data-theme="light"] .tag-nb { background: #E9F6FF; color: #005C7A; border-color: #008299; }
+    html[data-theme="light"] .tag-hl { background: #ECFFAA; color: #1E3300; border-color: #4D6B00; }
+    html[data-theme="light"] .notes-md-body { color: #1F2433; }
+    html[data-theme="light"] .notes-md-h { color: #0B0B10; }
+    html[data-theme="light"] .notes-md-h2 { color: #5D12E0; }
+    html[data-theme="light"] .notes-md-quote { background: #F2ECFF; border-left-color: #6D18FF; color: #242938; }
+    html[data-theme="light"] .notes-md-code { background: #EFEAFF; color: #540FD1; }
+    html[data-theme="light"] .notes-md-link { color: #5D12E0; }
+    html[data-theme="light"] .notes-md-empty { color: #697086; }
+    html[data-theme="light"] .sel-color-dot.active { border-color: #0B0B10; box-shadow: 0 0 0 1.5px #FFFFFF; }
+    html[data-theme="light"] #acid-hl-popover .notes-close-btn { color: #0B0B10; border-color: rgba(11, 11, 16, 0.3); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -3385,9 +3704,9 @@
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-python.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.js"></script>
-  <!-- 多用户云端读书笔记（Supabase Auth + RLS 行级硬隔离） -->
+  <!-- 多用户云端读书笔记与书内划词标注（Supabase Auth + RLS 行级硬隔离） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/notes-config.js"></script>
-  <script src="assets/notes-app.js"></script>
+  <script src="assets/notes-config.js?v=20261229b"></script>
+  <script src="assets/notes-app.js?v=20261229b"></script>
 </body>
 </html>
