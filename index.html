@@ -188,6 +188,7 @@
       left: 0;
       width: var(--sidebar-width) !important;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       z-index: 900;
       background:
@@ -2160,6 +2161,7 @@
         background: rgba(4, 4, 8, 0.65);
         backdrop-filter: blur(3px);
         -webkit-backdrop-filter: blur(3px);
+        touch-action: none;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.24s ease;
@@ -2182,10 +2184,7 @@
         z-index: 1200 !important;
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
-      /* Docsify 移动端约定：点击切换按钮后 body 添加 .close 表示展开抽屉 */
-      body.close {
-        overflow: hidden;
-      }
+      /* Docsify 移动端约定：点击切换按钮后 body 添加 .close 表示展开抽屉（不修改 body overflow 防止重置 window.scrollY） */
       body.close .sidebar {
         transform: translateX(0) !important;
         box-shadow: 12px 0 42px rgba(0, 0, 0, 0.82) !important;
@@ -2388,6 +2387,7 @@
       background: rgba(4, 4, 8, 0.62);
       backdrop-filter: blur(3px);
       -webkit-backdrop-filter: blur(3px);
+      touch-action: none;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.24s ease;
@@ -2415,6 +2415,7 @@
       z-index: 1350;
       display: flex;
       flex-direction: column;
+      overscroll-behavior: contain;
       font-family: var(--font-body);
     }
 
@@ -2422,9 +2423,7 @@
       transform: translateX(0);
     }
 
-    body.acid-notes-open {
-      overflow: hidden;
-    }
+    /* 桌面端允许边看正文边记笔记，移动端通过 overscroll-behavior: contain 与遮罩防穿透，严禁修改 body overflow 防止重置 scrollY */
 
     .notes-drawer-header {
       display: flex;
@@ -2534,6 +2533,7 @@
     .notes-drawer-body {
       flex: 1;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       padding: 16px;
     }
@@ -3392,6 +3392,14 @@
 
         s = s.replace(/\\\$/g, "@@DOCSIFY_ESCAPED_DOLLAR@@");
 
+        // 保留嵌套列表内块级公式原有的行首缩进，避免打断列表导致后续缩进段落被误解析为代码块
+        s = s.replace(/(^[ \t]*)\$\$([\s\S]*?)\$\$/gm, function (match, indent, tex) {
+          const id = mathStore.length;
+          const restoredTex = tex.replace(/@@DOCSIFY_ESCAPED_DOLLAR@@/g, "\\$");
+          mathStore.push({ tex: restoredTex, display: true });
+          return indent + "@@DOCSIFY_MATH_TOKEN_" + id + "@@";
+        });
+
         s = s.replace(/\$\$([\s\S]*?)\$\$/g, function (match, tex) {
           const id = mathStore.length;
           const restoredTex = tex.replace(/@@DOCSIFY_ESCAPED_DOLLAR@@/g, "\\$");
@@ -3577,6 +3585,53 @@
             mobileTitleEl.textContent = h1El ? h1El.textContent.trim() : "BTC 量化交易认知教材";
           }
         }
+
+        // 7. 修复 Docsify + sidebar-collapse 滚动监听误把左侧目录 scrollTop 重置为 0 的问题
+        const sidebarEl = document.querySelector(".sidebar");
+        if (sidebarEl && !sidebarEl.__acidScrollGuardInstalled) {
+          const scrollTopDesc = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+          if (scrollTopDesc && scrollTopDesc.get && scrollTopDesc.set) {
+            sidebarEl.__acidScrollGuardInstalled = true;
+            sidebarEl.__acidAllowScroll = false;
+            sidebarEl.__acidSetScrollTop = function (val) {
+              sidebarEl.__acidAllowScroll = true;
+              try {
+                scrollTopDesc.set.call(sidebarEl, val);
+              } finally {
+                sidebarEl.__acidAllowScroll = false;
+              }
+            };
+            Object.defineProperty(sidebarEl, "scrollTop", {
+              configurable: true,
+              get: function () {
+                return scrollTopDesc.get.call(sidebarEl);
+              },
+              set: function (val) {
+                // 拦截 Docsify 原生 scroll-spy 因 offsetParent 偏差导致的强制回顶
+                if (sidebarEl.__acidAllowScroll) {
+                  scrollTopDesc.set.call(sidebarEl, val);
+                }
+              }
+            });
+          }
+        }
+
+        // 仅在切换到新章节且当前章节目录项不在侧栏可视区时，用真实视口坐标温和滚动一次
+        if (sidebarEl && sidebarEl.__acidSetScrollTop && sidebarEl.__acidLastChapter !== currentPath) {
+          sidebarEl.__acidLastChapter = currentPath;
+          setTimeout(function () {
+            const activeItem =
+              document.querySelector(".sidebar-nav li.active") ||
+              document.querySelector(".sidebar-nav li.acid-chapter-active");
+            if (!activeItem) return;
+            const sRect = sidebarEl.getBoundingClientRect();
+            const aRect = activeItem.getBoundingClientRect();
+            if (aRect.top < sRect.top + 48 || aRect.bottom > sRect.bottom - 48) {
+              const targetTop = sidebarEl.scrollTop + (aRect.top - sRect.top) - Math.round(sRect.height * 0.32);
+              sidebarEl.__acidSetScrollTop(Math.max(0, targetTop));
+            }
+          }, 80);
+        }
       });
     }
 
@@ -3706,7 +3761,7 @@
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.js"></script>
   <!-- 多用户云端读书笔记与书内划词标注（Supabase Auth + RLS 行级硬隔离） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/notes-config.js?v=20261229b"></script>
-  <script src="assets/notes-app.js?v=20261229b"></script>
+  <script src="assets/notes-config.js?v=20261229c"></script>
+  <script src="assets/notes-app.js?v=20261229c"></script>
 </body>
 </html>
