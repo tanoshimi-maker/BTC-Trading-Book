@@ -101,6 +101,7 @@
     const lower = msg.toLowerCase();
     if (lower.includes("invalid login credentials")) return "账号或密码错误，请重新检查";
     if (lower.includes("user already registered") || lower.includes("already been registered")) return "该账号已被注册，请直接切换到「账号登录」";
+    if (lower.includes("email logins are disabled")) return "后台未开启账号密码登录：请在 Supabase → Authentication → Providers → Email 打开 Enable Email provider 并保存";
     if (lower.includes("email not confirmed")) return "账号尚未验证：请先在 Supabase 后台 Authentication → Providers → Email 中关闭 Confirm email";
     if (lower.includes("password should be at least")) return "密码长度至少需要 6 位";
     if (lower.includes("rate limit") || lower.includes("too many requests")) return "操作过于频繁，请稍等 1 分钟再试";
@@ -567,6 +568,7 @@
   function applyChapterHighlights() {
     const root = document.querySelector(".markdown-section");
     if (!root) return;
+    const savedScrollY = window.scrollY;
     clearDomHighlights();
     if (!state.user) return;
 
@@ -583,6 +585,9 @@
         wrapMatchInDom(idxData.entries, startIdx, startIdx + note.quote_text.length, note);
       }
     });
+    if (Math.abs(window.scrollY - savedScrollY) > 2) {
+      window.scrollTo(0, savedScrollY);
+    }
   }
 
   function scrollToHighlight(noteId) {
@@ -829,7 +834,9 @@
       hlPopover.classList.remove("hl-mobile-sheet");
       positionFloatingBox(hlPopover, selInfo.rect, false);
     }
-    setTimeout(function () { textarea.focus(); }, 30);
+    setTimeout(function () {
+      try { textarea.focus({ preventScroll: true }); } catch (e) { textarea.focus(); }
+    }, 30);
   }
 
   function openViewHighlightPopover(note, anchorEl) {
@@ -935,7 +942,9 @@
         foot.appendChild(cancelBtn);
         foot.appendChild(saveBtn);
         hlPopover.appendChild(foot);
-        setTimeout(function () { textarea.focus(); }, 20);
+        setTimeout(function () {
+          try { textarea.focus({ preventScroll: true }); } catch (e) { textarea.focus(); }
+        }, 20);
       }
 
       if (window.innerWidth <= 900) {
@@ -1381,7 +1390,7 @@
         "notes-auth-hint",
         state.authMode === "login"
           ? "登录你的专属账号后，既可在右侧记 Markdown 笔记本，也可直接在书页上划选文字做高亮与气泡批注。"
-          : "注册专属账号（支持纯用户名如 example 或邮箱），每个账号的笔记本与书内划线完全隔离。"
+          : "注册专属账号（支持纯用户名如 tiger 或邮箱），每个账号的笔记本与书内划线完全隔离、互不可见。"
       )
     );
 
@@ -1393,7 +1402,7 @@
     accInput.className = "notes-input";
     accInput.type = "text";
     accInput.autocomplete = "username";
-    accInput.placeholder = "例如：example 或 you@example.com";
+    accInput.placeholder = "例如：tiger 或 you@example.com";
     accInput.required = true;
     accLabel.appendChild(accInput);
     form.appendChild(accLabel);
