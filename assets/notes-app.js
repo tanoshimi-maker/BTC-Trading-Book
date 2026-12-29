@@ -1381,7 +1381,7 @@
         "notes-auth-hint",
         state.authMode === "login"
           ? "登录你的专属账号后，既可在右侧记 Markdown 笔记本，也可直接在书页上划选文字做高亮与气泡批注。"
-          : "注册专属账号（支持纯用户名如 tiger 或邮箱），每个账号的笔记本与书内划线完全隔离、互不可见。"
+          : "注册专属账号（支持纯用户名如 example 或邮箱），每个账号的笔记本与书内划线完全隔离。"
       )
     );
 
@@ -1393,7 +1393,7 @@
     accInput.className = "notes-input";
     accInput.type = "text";
     accInput.autocomplete = "username";
-    accInput.placeholder = "例如：tiger 或 you@example.com";
+    accInput.placeholder = "例如：example 或 you@example.com";
     accInput.required = true;
     accLabel.appendChild(accInput);
     form.appendChild(accLabel);
