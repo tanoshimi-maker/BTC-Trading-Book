@@ -2626,6 +2626,148 @@
       box-shadow: 0 0 24px rgba(204, 255, 0, 0.55);
     }
 
+    /* 一键点段标注模式切换按钮（手机端彻底避开系统复制/翻译菜单） */
+    #acid-annotate-mode-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 120px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(0, 240, 255, 0.65);
+      background: rgba(10, 10, 18, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--acid-cyan);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      z-index: 1020;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 14px rgba(0, 240, 255, 0.2);
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    #acid-annotate-mode-btn:hover,
+    #acid-annotate-mode-btn.active {
+      background: var(--acid-cyan);
+      color: #050508;
+      border-color: var(--acid-cyan);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.55);
+    }
+
+    #acid-annotate-banner {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1450;
+      max-width: calc(100vw - 24px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--acid-cyan);
+      background: rgba(8, 12, 22, 0.95);
+      color: #E8FBFF;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 20px rgba(0, 240, 255, 0.32);
+    }
+
+    #acid-annotate-banner[hidden] { display: none !important; }
+
+    body.acid-annotate-mode .markdown-section p,
+    body.acid-annotate-mode .markdown-section li,
+    body.acid-annotate-mode .markdown-section blockquote {
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.15s ease, outline-color 0.15s ease;
+      outline: 1px dashed rgba(0, 240, 255, 0.26);
+      outline-offset: 2px;
+    }
+
+    body.acid-annotate-mode .markdown-section p:hover,
+    body.acid-annotate-mode .markdown-section li:hover,
+    body.acid-annotate-mode .markdown-section blockquote:hover {
+      background: rgba(0, 240, 255, 0.11);
+      outline-color: var(--acid-cyan);
+    }
+
+    html[data-theme="light"] #acid-annotate-mode-btn {
+      background: #FFFFFF;
+      color: #0B0B10;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 3px 3px 0 #00C2D6;
+    }
+
+    html[data-theme="light"] #acid-annotate-mode-btn.active {
+      background: #00E5FF;
+      color: #0B0B10;
+      box-shadow: 3px 3px 0 #0B0B10;
+    }
+
+    html[data-theme="light"] #acid-annotate-banner {
+      background: #0B0B10;
+      color: #CCFF00;
+      border-color: #0B0B10;
+      box-shadow: 4px 4px 0 #00E5FF;
+    }
+
+    .hl-sentence-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hl-sentence-label {
+      font-size: 11.5px;
+      color: #9CA6BE;
+      font-weight: 600;
+    }
+
+    .hl-sentence-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .hl-sentence-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #D7DFF0;
+      font-size: 11px;
+      cursor: pointer;
+      max-width: 100%;
+      text-align: left;
+    }
+
+    .hl-sentence-chip.active {
+      background: rgba(204, 255, 0, 0.22);
+      border-color: var(--acid-lime);
+      color: var(--acid-lime);
+      font-weight: 700;
+    }
+
+    html[data-theme="light"] .hl-sentence-chip {
+      background: #F4F5FB;
+      color: #242938;
+      border-color: rgba(11, 11, 16, 0.25);
+    }
+
+    html[data-theme="light"] .hl-sentence-chip.active {
+      background: #0B0B10;
+      color: #CCFF00;
+      border-color: #0B0B10;
+    }
+
     .notes-fab-badge {
       display: inline-flex;
       align-items: center;
@@ -3246,6 +3388,13 @@
         right: 14px;
         bottom: 68px;
         height: 38px;
+        padding: 0 12px;
+        font-size: 12.5px;
+      }
+      #acid-annotate-mode-btn {
+        right: 14px;
+        bottom: 114px;
+        height: 36px;
         padding: 0 12px;
         font-size: 12.5px;
       }
@@ -4136,7 +4285,7 @@
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.js"></script>
   <!-- 多用户云端读书笔记与书内划词标注（Supabase Auth + RLS 行级硬隔离） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/notes-config.js?v=20261230a"></script>
-  <script src="assets/notes-app.js?v=20261230a"></script>
+  <script src="assets/notes-config.js?v=20261230b"></script>
+  <script src="assets/notes-app.js?v=20261230b"></script>
 </body>
 </html>
