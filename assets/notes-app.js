@@ -50,6 +50,11 @@
     popViewTitle: "💬 My Inline Annotation",
     dragTip: "Drag header to move",
     closeSelToolbar: "Dismiss",
+    annotateBtnText: "Mark",
+    annotateBtnTitle: "Tap-to-annotate mode (bypass mobile system copy menu)",
+    annotateBanner: "🖍 Tap any paragraph to highlight & annotate · Tap here to exit",
+    pickSentenceLabel: "Excerpt (tap to narrow to one sentence):",
+    wholeParagraph: "Whole paragraph",
     hlEmptyView: "Highlight-only mark. Click 'Add Note' below to record your thoughts.",
     btnDeleteHl: "Delete",
     btnEditHl: "Edit Note",
@@ -171,6 +176,11 @@
     popViewTitle: "💬 我的书内批注",
     dragTip: "按住标题栏可拖动位置",
     closeSelToolbar: "收起",
+    annotateBtnText: "标注",
+    annotateBtnTitle: "点段标注模式（彻底绕开手机系统复制/翻译菜单）",
+    annotateBanner: "🖍 已开启点段标注：轻点任意段落即可高亮批注 · 点此退出",
+    pickSentenceLabel: "选中原文（可点选精确到单句）：",
+    wholeParagraph: "整段",
     hlEmptyView: "当前为纯高亮标记，点击下方「写下感悟」补充你的理解。",
     btnDeleteHl: "删除标注",
     btnEditHl: "编辑批注",
@@ -330,7 +340,8 @@
     selectedColor: "lime",
     pendingHighlight: null, // { quote_text, quote_prefix, quote_suffix, chapter_key, chapter_title, color, rect }
     activePopoverNoteId: null,
-    popoverDragPos: null // { left, top, width } while popover stays open
+    popoverDragPos: null, // { left, top, width } while popover stays open
+    annotateMode: false
   };
 
   function getCurrentChapterInfo() {
@@ -601,6 +612,20 @@
   fab.setAttribute("aria-label", T.fabAria);
   fab.innerHTML = '<span class="notes-fab-icon" aria-hidden="true">✎</span><span class="notes-fab-text">' + escapeHtml(T.fabText) + '</span><span class="notes-fab-badge" id="acid-notes-badge" hidden>0</span>';
 
+  const annotateModeBtn = document.createElement("button");
+  annotateModeBtn.id = "acid-annotate-mode-btn";
+  annotateModeBtn.type = "button";
+  annotateModeBtn.title = T.annotateBtnTitle;
+  annotateModeBtn.setAttribute("aria-label", T.annotateBtnTitle);
+  annotateModeBtn.setAttribute("aria-pressed", "false");
+  annotateModeBtn.innerHTML = '<span aria-hidden="true">🖍</span><span>' + escapeHtml(T.annotateBtnText) + "</span>";
+
+  const annotateBanner = document.createElement("button");
+  annotateBanner.id = "acid-annotate-banner";
+  annotateBanner.type = "button";
+  annotateBanner.textContent = T.annotateBanner;
+  annotateBanner.hidden = true;
+
   const backdrop = document.createElement("div");
   backdrop.id = "acid-notes-backdrop";
   backdrop.setAttribute("aria-hidden", "true");
@@ -623,11 +648,42 @@
   hlPopover.setAttribute("aria-label", T.hlPopoverAria);
   hlPopover.hidden = true;
 
+  document.body.appendChild(annotateModeBtn);
+  document.body.appendChild(annotateBanner);
   document.body.appendChild(fab);
   document.body.appendChild(backdrop);
   document.body.appendChild(drawer);
   document.body.appendChild(selToolbar);
   document.body.appendChild(hlPopover);
+
+  function setAnnotateMode(enabled) {
+    state.annotateMode = Boolean(enabled);
+    document.body.classList.toggle("acid-annotate-mode", state.annotateMode);
+    annotateModeBtn.classList.toggle("active", state.annotateMode);
+    annotateModeBtn.setAttribute("aria-pressed", String(state.annotateMode));
+    annotateBanner.hidden = !state.annotateMode;
+    if (state.annotateMode) {
+      hideSelectionToolbar();
+      if (window.getSelection) {
+        try { window.getSelection().removeAllRanges(); } catch (e) {}
+      }
+    }
+  }
+
+  annotateModeBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (!state.user) {
+      openDrawer();
+      setStatus(T.loginBeforeAnnotate, "info");
+      return;
+    }
+    setAnnotateMode(!state.annotateMode);
+  });
+
+  annotateBanner.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setAnnotateMode(false);
+  });
 
   function setStatus(msg, type) {
     state.statusMsg = msg || "";
@@ -658,6 +714,7 @@
     }
     hideSelectionToolbar();
     closeHlPopover();
+    if (state.annotateMode) setAnnotateMode(false);
     state.open = true;
     drawer.classList.add("open");
     backdrop.classList.add("open");
@@ -688,6 +745,7 @@
     if (e.key === "Escape") {
       if (!hlPopover.hidden) closeHlPopover();
       else if (!selToolbar.hidden) hideSelectionToolbar();
+      else if (state.annotateMode) setAnnotateMode(false);
       else if (state.open) closeDrawer();
     }
   });
@@ -1044,6 +1102,23 @@
           selEnd = foundIdx + selStr.length;
           rawQuote = selStr;
           quote = selStr;
+        } else {
+          // Try collapsing line breaks / excess whitespace across paragraphs
+          const compact = selStr.replace(/\s+/g, " ").trim();
+          const firstChunk = compact.slice(0, Math.min(24, compact.length));
+          const approxIdx = firstChunk.length >= 2 ? idxData.fullText.indexOf(firstChunk) : -1;
+          if (approxIdx !== -1) {
+            selStart = approxIdx;
+            selEnd = Math.min(idxData.fullText.length, approxIdx + compact.length);
+            rawQuote = idxData.fullText.slice(selStart, selEnd);
+            quote = rawQuote.trim();
+          } else {
+            // Still allow highlighting/annotating even if KaTeX split text nodes
+            rawQuote = compact;
+            quote = compact;
+            selStart = 0;
+            selEnd = compact.length;
+          }
         }
       }
     }
@@ -1104,14 +1179,77 @@
     box.style.top = Math.round(top) + "px";
   }
 
+  function buildBlockSelectionInfo(blockEl) {
+    const root = document.querySelector(".markdown-section");
+    if (!root || !blockEl || !root.contains(blockEl)) return null;
+    const idxData = buildTextIndex(root);
+    let selStart = -1;
+    let selEnd = -1;
+    for (let i = 0; i < idxData.entries.length; i++) {
+      const entry = idxData.entries[i];
+      if (blockEl.contains(entry.node)) {
+        if (selStart === -1) selStart = entry.start;
+        selEnd = entry.end;
+      }
+    }
+    if (selStart === -1 || selEnd <= selStart) return null;
+    const rawQuote = idxData.fullText.slice(selStart, selEnd);
+    const quote = rawQuote.trim();
+    if (quote.length < 2) return null;
+    const trimmedQuote = quote.length > 3200 ? quote.slice(0, 3200) : quote;
+    const leadTrim = rawQuote.indexOf(quote);
+    const exactStart = selStart + (leadTrim >= 0 ? leadTrim : 0);
+    const exactEnd = exactStart + trimmedQuote.length;
+    const rect = blockEl.getBoundingClientRect();
+    const ch = getCurrentChapterInfo();
+    return {
+      quote_text: trimmedQuote,
+      quote_prefix: idxData.fullText.slice(Math.max(0, exactStart - 36), exactStart),
+      quote_suffix: idxData.fullText.slice(exactEnd, Math.min(idxData.fullText.length, exactEnd + 36)),
+      chapter_key: ch.key,
+      chapter_title: ch.title,
+      color: state.selectedColor,
+      fromParagraphTap: true,
+      full_index_start: exactStart,
+      full_text_ref: idxData.fullText,
+      rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width }
+    };
+  }
+
+  function splitIntoSentences(text) {
+    if (!text || text.length < 18) return [];
+    const parts = text.match(/[^。！？.!?\n]+[。！？.!?]?/g) || [];
+    const cleaned = parts.map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 4; });
+    return cleaned.length > 1 ? cleaned.slice(0, 12) : [];
+  }
+
   function showSelectionToolbar(selInfo) {
     state.pendingHighlight = selInfo;
     selToolbar.innerHTML = "";
     const mobileDock = isMobileOrTouch();
 
     function guardToolbarTouch(e) {
-      toolbarInteractUntil = Date.now() + 500;
+      toolbarInteractUntil = Date.now() + 650;
       e.stopPropagation();
+    }
+
+    // Bind fast tap on mobile touchend (prevents iOS/Android OS copy menu swallowing first click)
+    function bindFastAction(btn, fn) {
+      let lastFired = 0;
+      function run(e) {
+        const now = Date.now();
+        if (now - lastFired < 360) return;
+        lastFired = now;
+        toolbarInteractUntil = now + 650;
+        e.stopPropagation();
+        if (e.type === "touchend") e.preventDefault();
+        fn(e);
+      }
+      btn.addEventListener("pointerdown", guardToolbarTouch);
+      btn.addEventListener("touchstart", guardToolbarTouch, { passive: true });
+      btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      btn.addEventListener("touchend", run, { passive: false });
+      btn.addEventListener("click", run);
     }
 
     const dotsWrap = el("div", "sel-color-dots");
@@ -1121,11 +1259,7 @@
       dot.className = "sel-color-dot sel-dot-" + c.id + (state.selectedColor === c.id ? " active" : "");
       dot.title = c.label + T.hlColorTip;
       dot.setAttribute("aria-label", c.label);
-      dot.addEventListener("pointerdown", guardToolbarTouch);
-      dot.addEventListener("mousedown", function (e) { e.preventDefault(); });
-      dot.addEventListener("click", function (e) {
-        e.stopPropagation();
-        toolbarInteractUntil = Date.now() + 500;
+      bindFastAction(dot, function () {
         state.selectedColor = c.id;
         if (state.pendingHighlight) state.pendingHighlight.color = c.id;
         showSelectionToolbar(state.pendingHighlight);
@@ -1136,10 +1270,7 @@
 
     const annotateBtn = el("button", "sel-action-btn sel-action-primary", T.btnAnnotate);
     annotateBtn.type = "button";
-    annotateBtn.addEventListener("pointerdown", guardToolbarTouch);
-    annotateBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
-    annotateBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
+    bindFastAction(annotateBtn, function () {
       const info = state.pendingHighlight;
       hideSelectionToolbar();
       if (!info) return;
@@ -1154,10 +1285,7 @@
 
     const quickHlBtn = el("button", "sel-action-btn", T.btnHighlightOnly);
     quickHlBtn.type = "button";
-    quickHlBtn.addEventListener("pointerdown", guardToolbarTouch);
-    quickHlBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
-    quickHlBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
+    bindFastAction(quickHlBtn, function () {
       const info = state.pendingHighlight;
       hideSelectionToolbar();
       if (!info) return;
@@ -1174,9 +1302,7 @@
       const dismissBtn = el("button", "sel-dismiss-btn", "✕");
       dismissBtn.type = "button";
       dismissBtn.setAttribute("aria-label", T.closeSelToolbar);
-      dismissBtn.addEventListener("pointerdown", guardToolbarTouch);
-      dismissBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
+      bindFastAction(dismissBtn, function () {
         hideSelectionToolbar();
         state.pendingHighlight = null;
       });
@@ -1195,7 +1321,8 @@
   function openCreateHighlightPopover(selInfo) {
     closeHlPopover();
     hlPopover.innerHTML = "";
-    let chosenColor = selInfo.color || state.selectedColor;
+    let activeSel = Object.assign({}, selInfo);
+    let chosenColor = activeSel.color || state.selectedColor;
     let previewOn = false;
 
     const head = el("div", "hl-pop-header");
@@ -1210,8 +1337,54 @@
     enablePopoverDrag(head);
     hlPopover.appendChild(head);
 
-    const quoteBox = el("div", "hl-pop-quote hl-quote-" + chosenColor, "“" + (selInfo.quote_text.length > 140 ? selInfo.quote_text.slice(0, 140) + "…" : selInfo.quote_text) + "”");
+    const quoteBox = el("div", "hl-pop-quote hl-quote-" + chosenColor, "“" + (activeSel.quote_text.length > 140 ? activeSel.quote_text.slice(0, 140) + "…" : activeSel.quote_text) + "”");
     hlPopover.appendChild(quoteBox);
+
+    // When opened via mobile tap-paragraph mode, allow 1-tap narrowing to a specific sentence
+    if (selInfo.fromParagraphTap) {
+      const sentences = splitIntoSentences(selInfo.quote_text);
+      if (sentences.length > 1) {
+        const pickerWrap = el("div", "hl-sentence-picker");
+        pickerWrap.appendChild(el("div", "hl-sentence-label", T.pickSentenceLabel));
+        const chipsRow = el("div", "hl-sentence-chips");
+
+        function selectQuoteSlice(newText, chipEl) {
+          chipsRow.querySelectorAll(".hl-sentence-chip").forEach(function (b) { b.classList.remove("active"); });
+          chipEl.classList.add("active");
+          let newPrefix = selInfo.quote_prefix || "";
+          let newSuffix = selInfo.quote_suffix || "";
+          if (selInfo.full_text_ref && typeof selInfo.full_index_start === "number") {
+            const relOff = selInfo.quote_text.indexOf(newText);
+            if (relOff !== -1) {
+              const absStart = selInfo.full_index_start + relOff;
+              const absEnd = absStart + newText.length;
+              newPrefix = selInfo.full_text_ref.slice(Math.max(0, absStart - 36), absStart);
+              newSuffix = selInfo.full_text_ref.slice(absEnd, Math.min(selInfo.full_text_ref.length, absEnd + 36));
+            }
+          }
+          activeSel.quote_text = newText;
+          activeSel.quote_prefix = newPrefix;
+          activeSel.quote_suffix = newSuffix;
+          quoteBox.textContent = "“" + (newText.length > 140 ? newText.slice(0, 140) + "…" : newText) + "”";
+        }
+
+        const allChip = el("button", "hl-sentence-chip active", T.wholeParagraph);
+        allChip.type = "button";
+        allChip.addEventListener("click", function () { selectQuoteSlice(selInfo.quote_text, allChip); });
+        chipsRow.appendChild(allChip);
+
+        sentences.forEach(function (sent, idx) {
+          const shortLabel = (idx + 1) + ". " + (sent.length > 22 ? sent.slice(0, 22) + "…" : sent);
+          const chip = el("button", "hl-sentence-chip", shortLabel);
+          chip.type = "button";
+          chip.title = sent;
+          chip.addEventListener("click", function () { selectQuoteSlice(sent, chip); });
+          chipsRow.appendChild(chip);
+        });
+        pickerWrap.appendChild(chipsRow);
+        hlPopover.appendChild(pickerWrap);
+      }
+    }
 
     const colorBar = el("div", "hl-pop-colors");
     colorBar.appendChild(el("span", "hl-pop-color-label", T.colorLabel));
@@ -1265,7 +1438,7 @@
     saveBtn.addEventListener("click", async function () {
       saveBtn.disabled = true;
       saveBtn.textContent = T.btnSaving;
-      await saveHighlightRecord(selInfo, textarea.value, chosenColor);
+      await saveHighlightRecord(activeSel, textarea.value, chosenColor);
       closeHlPopover();
     });
     textarea.addEventListener("keydown", function (e) {
@@ -1428,9 +1601,59 @@
 
   document.addEventListener("mouseup", handleSelectionPointerEnd);
   document.addEventListener("touchend", handleSelectionPointerEnd, { passive: true });
-  document.addEventListener("selectionchange", function () {
-    scheduleSelectionSync(isMobileOrTouch() ? 150 : 80);
+  document.addEventListener("touchcancel", function () {
+    // Crucial for iOS/Android: OS long-press text selection fires touchcancel instead of touchend
+    scheduleSelectionSync(180);
+  }, { passive: true });
+  document.addEventListener("contextmenu", function (e) {
+    if (isMobileOrTouch() && e.target && document.querySelector(".markdown-section") && document.querySelector(".markdown-section").contains(e.target)) {
+      scheduleSelectionSync(220);
+    }
   });
+  document.addEventListener("selectionchange", function () {
+    scheduleSelectionSync(isMobileOrTouch() ? 140 : 75);
+  });
+
+  // Lightweight fallback watcher for mobile WebViews that suppress selectionchange during OS menu takeover
+  let lastWatchedQuote = "";
+  setInterval(function () {
+    if (!isMobileOrTouch()) return;
+    if (state.open || !hlPopover.hidden || state.annotateMode || Date.now() < toolbarInteractUntil) return;
+    const sel = window.getSelection ? window.getSelection() : null;
+    const txt = sel && !sel.isCollapsed ? (sel.toString() || "").trim() : "";
+    if (txt.length >= 2) {
+      if (selToolbar.hidden || txt !== lastWatchedQuote) {
+        const info = captureCurrentSelection();
+        if (info) {
+          lastWatchedQuote = txt;
+          showSelectionToolbar(info);
+        }
+      }
+    } else if (lastWatchedQuote) {
+      lastWatchedQuote = "";
+      if (!selToolbar.hidden) hideSelectionToolbar();
+    }
+  }, 320);
+
+  // One-tap paragraph annotate mode handler (completely bypasses mobile OS Copy/Translate popup)
+  document.addEventListener("click", function (e) {
+    if (!state.annotateMode) return;
+    if (e.target && (annotateModeBtn.contains(e.target) || annotateBanner.contains(e.target) || hlPopover.contains(e.target) || drawer.contains(e.target) || fab.contains(e.target))) {
+      return;
+    }
+    const root = document.querySelector(".markdown-section");
+    if (!root || !root.contains(e.target)) return;
+    const block = e.target.closest ? e.target.closest("p, li, blockquote, td") : null;
+    if (!block || !root.contains(block) || isExcludedElement(block)) return;
+    // Allow clicking an existing highlight directly
+    if (e.target.closest && e.target.closest("mark.acid-hl, .acid-hl-comment-badge")) return;
+    const info = buildBlockSelectionInfo(block);
+    if (!info) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setAnnotateMode(false);
+    openCreateHighlightPopover(info);
+  }, true);
 
   function handleOutsideDismiss(e) {
     if (isDraggingPopover || Date.now() < toolbarInteractUntil) return;
@@ -2243,6 +2466,7 @@
   window.addEventListener("hashchange", function () {
     hideSelectionToolbar();
     closeHlPopover();
+    if (state.annotateMode) setAnnotateMode(false);
     setTimeout(function () {
       state.editingId = null;
       state.editorPreview = false;
