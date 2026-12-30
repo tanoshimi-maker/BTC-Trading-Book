@@ -3328,6 +3328,50 @@
 
     #acid-sel-toolbar[hidden] { display: none !important; }
 
+    /* 手机端底部固定划词工具栏：避开系统“复制/翻译/全选”菜单遮挡 */
+    #acid-sel-toolbar.sel-mobile-dock {
+      position: fixed !important;
+      left: 50% !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+      transform: translateX(-50%) !important;
+      z-index: 1460 !important;
+      max-width: calc(100vw - 20px);
+      padding: 8px 12px;
+      gap: 8px;
+      touch-action: manipulation;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.82), 0 0 24px rgba(204, 255, 0, 0.32);
+    }
+
+    #acid-sel-toolbar.sel-mobile-dock .sel-color-dot {
+      width: 21px;
+      height: 21px;
+    }
+
+    #acid-sel-toolbar.sel-mobile-dock .sel-action-btn {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .sel-dismiss-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #C7D0E4;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
     .sel-color-dots {
       display: inline-flex;
       align-items: center;
@@ -3403,11 +3447,52 @@
       overflow-y: auto;
     }
 
+    /* 拖动后解除默认吸附，桌面端与手机端均可自由拖放不挡正文 */
+    #acid-hl-popover.hl-pop-dragged {
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      max-width: calc(100vw - 16px) !important;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
     .hl-pop-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 2px 0;
+    }
+
+    .hl-pop-header.dragging {
+      cursor: grabbing;
+    }
+
+    .hl-pop-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hl-pop-grip {
+      font-size: 14px;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: #8C96B0;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .hl-pop-header:hover .hl-pop-grip,
+    .hl-pop-header.dragging .hl-pop-grip {
+      color: var(--acid-cyan);
+      opacity: 1;
     }
 
     .hl-pop-title {
@@ -3574,6 +3659,12 @@
     html[data-theme="light"] .notes-md-empty { color: #697086; }
     html[data-theme="light"] .sel-color-dot.active { border-color: #0B0B10; box-shadow: 0 0 0 1.5px #FFFFFF; }
     html[data-theme="light"] #acid-hl-popover .notes-close-btn { color: #0B0B10; border-color: rgba(11, 11, 16, 0.3); }
+    html[data-theme="light"] .hl-pop-grip { color: #5D12E0; }
+    html[data-theme="light"] #acid-sel-toolbar.sel-mobile-dock {
+      background: #0B0B10;
+      border: 1.5px solid #0B0B10;
+      box-shadow: 4px 4px 0 #CCFF00, 0 12px 30px rgba(11, 11, 16, 0.35);
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -4045,7 +4136,7 @@
   <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.js"></script>
   <!-- 多用户云端读书笔记与书内划词标注（Supabase Auth + RLS 行级硬隔离） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/notes-config.js?v=20261229d"></script>
-  <script src="assets/notes-app.js?v=20261229d"></script>
+  <script src="assets/notes-config.js?v=20261230a"></script>
+  <script src="assets/notes-app.js?v=20261230a"></script>
 </body>
 </html>

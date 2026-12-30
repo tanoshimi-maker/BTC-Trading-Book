@@ -48,6 +48,8 @@
     btnSaving: "Saving...",
     popEditTitle: "✎ Edit Annotation",
     popViewTitle: "💬 My Inline Annotation",
+    dragTip: "Drag header to move",
+    closeSelToolbar: "Dismiss",
     hlEmptyView: "Highlight-only mark. Click 'Add Note' below to record your thoughts.",
     btnDeleteHl: "Delete",
     btnEditHl: "Edit Note",
@@ -167,6 +169,8 @@
     btnSaving: "保存中...",
     popEditTitle: "✎ 编辑原文批注",
     popViewTitle: "💬 我的书内批注",
+    dragTip: "按住标题栏可拖动位置",
+    closeSelToolbar: "收起",
     hlEmptyView: "当前为纯高亮标记，点击下方「写下感悟」补充你的理解。",
     btnDeleteHl: "删除标注",
     btnEditHl: "编辑批注",
@@ -325,7 +329,8 @@
     statusType: "info",
     selectedColor: "lime",
     pendingHighlight: null, // { quote_text, quote_prefix, quote_suffix, chapter_key, chapter_title, color, rect }
-    activePopoverNoteId: null
+    activePopoverNoteId: null,
+    popoverDragPos: null // { left, top, width } while popover stays open
   };
 
   function getCurrentChapterInfo() {
@@ -869,16 +874,130 @@
     return true;
   }
 
-  // ==================== Selection Toolbar & Inline Popover ====================
+  // ==================== Selection Toolbar & Draggable Inline Popover ====================
+  let toolbarInteractUntil = 0;
+  let isDraggingPopover = false;
+
+  function isMobileOrTouch() {
+    if (window.innerWidth <= 900) return true;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
   function hideSelectionToolbar() {
     selToolbar.hidden = true;
+    selToolbar.classList.remove("sel-mobile-dock");
     selToolbar.innerHTML = "";
   }
 
   function closeHlPopover() {
     hlPopover.hidden = true;
+    hlPopover.classList.remove("hl-pop-dragged", "hl-mobile-sheet");
+    hlPopover.style.left = "";
+    hlPopover.style.top = "";
+    hlPopover.style.width = "";
     hlPopover.innerHTML = "";
     state.activePopoverNoteId = null;
+    state.popoverDragPos = null;
+    isDraggingPopover = false;
+  }
+
+  function enablePopoverDrag(headEl) {
+    if (!headEl) return;
+    headEl.title = T.dragTip;
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+    let boxWidth = 0;
+
+    function clampPos(x, y, w) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const maxX = Math.max(8, vw - w - 8);
+      const maxY = Math.max(8, vh - 56);
+      return {
+        left: Math.round(Math.max(8, Math.min(maxX, x))),
+        top: Math.round(Math.max(8, Math.min(maxY, y)))
+      };
+    }
+
+    headEl.addEventListener("pointerdown", function (e) {
+      if (e.target && e.target.closest && e.target.closest("button, a, input, textarea")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = hlPopover.getBoundingClientRect();
+      boxWidth = Math.round(rect.width) || 340;
+      origLeft = rect.left;
+      origTop = rect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      pointerId = e.pointerId;
+      isDraggingPopover = true;
+
+      hlPopover.classList.remove("hl-mobile-sheet");
+      hlPopover.classList.add("hl-pop-dragged");
+      hlPopover.style.width = boxWidth + "px";
+      hlPopover.style.left = Math.round(origLeft) + "px";
+      hlPopover.style.top = Math.round(origTop) + "px";
+      headEl.classList.add("dragging");
+
+      try { headEl.setPointerCapture(pointerId); } catch (err) {}
+    });
+
+    headEl.addEventListener("pointermove", function (e) {
+      if (pointerId === null || e.pointerId !== pointerId) return;
+      e.preventDefault();
+      const pos = clampPos(origLeft + (e.clientX - startX), origTop + (e.clientY - startY), boxWidth);
+      hlPopover.style.left = pos.left + "px";
+      hlPopover.style.top = pos.top + "px";
+      state.popoverDragPos = { left: pos.left, top: pos.top, width: boxWidth };
+    });
+
+    function endDrag(e) {
+      if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+      try { headEl.releasePointerCapture(pointerId); } catch (err) {}
+      pointerId = null;
+      headEl.classList.remove("dragging");
+      setTimeout(function () { isDraggingPopover = false; }, 60);
+    }
+
+    headEl.addEventListener("pointerup", endDrag);
+    headEl.addEventListener("pointercancel", endDrag);
+  }
+
+  function applyPopoverPlacement(anchorRect, preferAbove) {
+    if (state.popoverDragPos) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w = Math.min(state.popoverDragPos.width || 360, vw - 16);
+      const left = Math.round(Math.max(8, Math.min(vw - w - 8, state.popoverDragPos.left)));
+      const top = Math.round(Math.max(8, Math.min(vh - 56, state.popoverDragPos.top)));
+      hlPopover.classList.remove("hl-mobile-sheet");
+      hlPopover.classList.add("hl-pop-dragged");
+      hlPopover.style.width = w + "px";
+      hlPopover.style.left = left + "px";
+      hlPopover.style.top = top + "px";
+      hlPopover.hidden = false;
+      return;
+    }
+    hlPopover.classList.remove("hl-pop-dragged");
+    hlPopover.style.width = "";
+    if (window.innerWidth <= 900) {
+      hlPopover.classList.add("hl-mobile-sheet");
+      hlPopover.style.left = "";
+      hlPopover.style.top = "";
+      hlPopover.hidden = false;
+    } else {
+      hlPopover.classList.remove("hl-mobile-sheet");
+      positionFloatingBox(hlPopover, anchorRect, preferAbove);
+    }
   }
 
   function captureCurrentSelection() {
@@ -888,8 +1007,12 @@
     if (!root) return null;
 
     const range = sel.getRangeAt(0);
-    if (!root.contains(range.commonAncestorContainer)) return null;
-    if (isExcludedElement(range.startContainer) || isExcludedElement(range.endContainer)) return null;
+    const inRoot =
+      root.contains(range.commonAncestorContainer) ||
+      root.contains(range.startContainer) ||
+      root.contains(range.endContainer);
+    if (!inRoot) return null;
+    if (isExcludedElement(range.startContainer) && isExcludedElement(range.endContainer)) return null;
 
     // Extract clean text from index matching selection range
     const idxData = buildTextIndex(root);
@@ -898,26 +1021,47 @@
 
     for (let i = 0; i < idxData.entries.length; i++) {
       const entry = idxData.entries[i];
-      if (range.intersectsNode(entry.node)) {
-        const sOff = entry.node === range.startContainer ? range.startOffset : 0;
-        const eOff = entry.node === range.endContainer ? range.endOffset : entry.node.nodeValue.length;
-        if (selStart === -1) selStart = entry.start + sOff;
-        selEnd = entry.start + eOff;
+      try {
+        if (range.intersectsNode(entry.node)) {
+          const sOff = entry.node === range.startContainer ? range.startOffset : 0;
+          const eOff = entry.node === range.endContainer ? range.endOffset : entry.node.nodeValue.length;
+          if (selStart === -1) selStart = entry.start + sOff;
+          selEnd = entry.start + eOff;
+        }
+      } catch (err) {}
+    }
+
+    let rawQuote = selStart !== -1 && selEnd > selStart ? idxData.fullText.slice(selStart, selEnd) : "";
+    let quote = rawQuote.trim();
+
+    // Fallback for mobile browsers where cross-element selection offsets miss text entries
+    if (quote.length < 2) {
+      const selStr = (sel.toString() || "").trim();
+      if (selStr.length >= 2 && selStr.length <= 3500) {
+        const foundIdx = idxData.fullText.indexOf(selStr);
+        if (foundIdx !== -1) {
+          selStart = foundIdx;
+          selEnd = foundIdx + selStr.length;
+          rawQuote = selStr;
+          quote = selStr;
+        }
       }
     }
 
-    if (selStart === -1 || selEnd <= selStart) return null;
-    const rawQuote = idxData.fullText.slice(selStart, selEnd);
-    const quote = rawQuote.trim();
     if (quote.length < 2 || quote.length > 3500) return null;
 
     // Trim leading/trailing whitespace offsets for accurate prefix/suffix
     const leadTrim = rawQuote.indexOf(quote);
-    const exactStart = selStart + leadTrim;
+    const exactStart = selStart + (leadTrim >= 0 ? leadTrim : 0);
     const exactEnd = exactStart + quote.length;
     const prefix = idxData.fullText.slice(Math.max(0, exactStart - 36), exactStart);
     const suffix = idxData.fullText.slice(exactEnd, Math.min(idxData.fullText.length, exactEnd + 36));
-    const rect = range.getBoundingClientRect();
+
+    let rect = range.getBoundingClientRect();
+    if ((!rect || (rect.width === 0 && rect.height === 0)) && range.getClientRects) {
+      const rects = range.getClientRects();
+      if (rects && rects.length > 0) rect = rects[0];
+    }
     const ch = getCurrentChapterInfo();
 
     return {
@@ -927,7 +1071,13 @@
       chapter_key: ch.key,
       chapter_title: ch.title,
       color: state.selectedColor,
-      rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width }
+      rect: {
+        top: rect ? rect.top : 120,
+        bottom: rect ? rect.bottom : 150,
+        left: rect ? rect.left : 20,
+        right: rect ? rect.right : 220,
+        width: rect ? rect.width : 200
+      }
     };
   }
 
@@ -957,6 +1107,12 @@
   function showSelectionToolbar(selInfo) {
     state.pendingHighlight = selInfo;
     selToolbar.innerHTML = "";
+    const mobileDock = isMobileOrTouch();
+
+    function guardToolbarTouch(e) {
+      toolbarInteractUntil = Date.now() + 500;
+      e.stopPropagation();
+    }
 
     const dotsWrap = el("div", "sel-color-dots");
     HIGHLIGHT_COLORS.forEach(function (c) {
@@ -965,9 +1121,11 @@
       dot.className = "sel-color-dot sel-dot-" + c.id + (state.selectedColor === c.id ? " active" : "");
       dot.title = c.label + T.hlColorTip;
       dot.setAttribute("aria-label", c.label);
+      dot.addEventListener("pointerdown", guardToolbarTouch);
       dot.addEventListener("mousedown", function (e) { e.preventDefault(); });
       dot.addEventListener("click", function (e) {
         e.stopPropagation();
+        toolbarInteractUntil = Date.now() + 500;
         state.selectedColor = c.id;
         if (state.pendingHighlight) state.pendingHighlight.color = c.id;
         showSelectionToolbar(state.pendingHighlight);
@@ -978,6 +1136,7 @@
 
     const annotateBtn = el("button", "sel-action-btn sel-action-primary", T.btnAnnotate);
     annotateBtn.type = "button";
+    annotateBtn.addEventListener("pointerdown", guardToolbarTouch);
     annotateBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
     annotateBtn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -995,6 +1154,7 @@
 
     const quickHlBtn = el("button", "sel-action-btn", T.btnHighlightOnly);
     quickHlBtn.type = "button";
+    quickHlBtn.addEventListener("pointerdown", guardToolbarTouch);
     quickHlBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
     quickHlBtn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -1010,7 +1170,26 @@
     });
     selToolbar.appendChild(quickHlBtn);
 
-    positionFloatingBox(selToolbar, selInfo.rect, true);
+    if (mobileDock) {
+      const dismissBtn = el("button", "sel-dismiss-btn", "✕");
+      dismissBtn.type = "button";
+      dismissBtn.setAttribute("aria-label", T.closeSelToolbar);
+      dismissBtn.addEventListener("pointerdown", guardToolbarTouch);
+      dismissBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        hideSelectionToolbar();
+        state.pendingHighlight = null;
+      });
+      selToolbar.appendChild(dismissBtn);
+
+      selToolbar.classList.add("sel-mobile-dock");
+      selToolbar.style.left = "";
+      selToolbar.style.top = "";
+      selToolbar.hidden = false;
+    } else {
+      selToolbar.classList.remove("sel-mobile-dock");
+      positionFloatingBox(selToolbar, selInfo.rect, true);
+    }
   }
 
   function openCreateHighlightPopover(selInfo) {
@@ -1020,11 +1199,15 @@
     let previewOn = false;
 
     const head = el("div", "hl-pop-header");
-    head.appendChild(el("span", "hl-pop-title", T.popCreateTitle));
+    const titleGroup = el("div", "hl-pop-title-group");
+    titleGroup.appendChild(el("span", "hl-pop-grip", "⋮⋮"));
+    titleGroup.appendChild(el("span", "hl-pop-title", T.popCreateTitle));
+    head.appendChild(titleGroup);
     const closeBtn = el("button", "notes-close-btn", "✕");
     closeBtn.type = "button";
     closeBtn.addEventListener("click", closeHlPopover);
     head.appendChild(closeBtn);
+    enablePopoverDrag(head);
     hlPopover.appendChild(head);
 
     const quoteBox = el("div", "hl-pop-quote hl-quote-" + chosenColor, "“" + (selInfo.quote_text.length > 140 ? selInfo.quote_text.slice(0, 140) + "…" : selInfo.quote_text) + "”");
@@ -1095,15 +1278,7 @@
     foot.appendChild(saveBtn);
     hlPopover.appendChild(foot);
 
-    if (window.innerWidth <= 900) {
-      hlPopover.classList.add("hl-mobile-sheet");
-      hlPopover.style.left = "";
-      hlPopover.style.top = "";
-      hlPopover.hidden = false;
-    } else {
-      hlPopover.classList.remove("hl-mobile-sheet");
-      positionFloatingBox(hlPopover, selInfo.rect, false);
-    }
+    applyPopoverPlacement(selInfo.rect, false);
     setTimeout(function () {
       try { textarea.focus({ preventScroll: true }); } catch (e) { textarea.focus(); }
     }, 30);
@@ -1118,11 +1293,15 @@
     function renderPop() {
       hlPopover.innerHTML = "";
       const head = el("div", "hl-pop-header");
-      head.appendChild(el("span", "hl-pop-title", isEdit ? T.popEditTitle : T.popViewTitle));
+      const titleGroup = el("div", "hl-pop-title-group");
+      titleGroup.appendChild(el("span", "hl-pop-grip", "⋮⋮"));
+      titleGroup.appendChild(el("span", "hl-pop-title", isEdit ? T.popEditTitle : T.popViewTitle));
+      head.appendChild(titleGroup);
       const closeBtn = el("button", "notes-close-btn", "✕");
       closeBtn.type = "button";
       closeBtn.addEventListener("click", closeHlPopover);
       head.appendChild(closeBtn);
+      enablePopoverDrag(head);
       hlPopover.appendChild(head);
 
       const quoteBox = el("div", "hl-pop-quote hl-quote-" + chosenColor, "“" + (note.quote_text.length > 140 ? note.quote_text.slice(0, 140) + "…" : note.quote_text) + "”");
@@ -1217,45 +1396,59 @@
         }, 20);
       }
 
-      if (window.innerWidth <= 900) {
-        hlPopover.classList.add("hl-mobile-sheet");
-        hlPopover.style.left = "";
-        hlPopover.style.top = "";
-        hlPopover.hidden = false;
-      } else {
-        hlPopover.classList.remove("hl-mobile-sheet");
-        const rect = anchorEl.getBoundingClientRect();
-        positionFloatingBox(hlPopover, rect, false);
-      }
+      const rect = anchorEl.getBoundingClientRect();
+      applyPopoverPlacement(rect, false);
     }
 
     renderPop();
   }
 
-  // Selection & mark-click listeners
+  // Selection & mark-click listeners (desktop mouse + mobile long-press / selection-handle drag)
   let selTimer = null;
-  function handleSelectionCheck(e) {
+  function scheduleSelectionSync(delay) {
     if (state.open || !hlPopover.hidden) return;
-    if (e && e.target && (selToolbar.contains(e.target) || hlPopover.contains(e.target) || drawer.contains(e.target))) return;
+    if (Date.now() < toolbarInteractUntil) return;
     if (selTimer) clearTimeout(selTimer);
     selTimer = setTimeout(function () {
+      if (state.open || !hlPopover.hidden || Date.now() < toolbarInteractUntil) return;
       const info = captureCurrentSelection();
-      if (info) showSelectionToolbar(info);
-      else hideSelectionToolbar();
-    }, 60);
+      if (info) {
+        showSelectionToolbar(info);
+      } else {
+        hideSelectionToolbar();
+      }
+    }, delay);
   }
 
-  document.addEventListener("mouseup", handleSelectionCheck);
-  document.addEventListener("touchend", handleSelectionCheck);
+  function handleSelectionPointerEnd(e) {
+    if (state.open || !hlPopover.hidden) return;
+    if (e && e.target && (selToolbar.contains(e.target) || hlPopover.contains(e.target) || drawer.contains(e.target))) return;
+    scheduleSelectionSync(e && e.type === "touchend" ? 160 : 50);
+  }
 
-  document.addEventListener("mousedown", function (e) {
+  document.addEventListener("mouseup", handleSelectionPointerEnd);
+  document.addEventListener("touchend", handleSelectionPointerEnd, { passive: true });
+  document.addEventListener("selectionchange", function () {
+    scheduleSelectionSync(isMobileOrTouch() ? 150 : 80);
+  });
+
+  function handleOutsideDismiss(e) {
+    if (isDraggingPopover || Date.now() < toolbarInteractUntil) return;
     if (!selToolbar.hidden && !selToolbar.contains(e.target)) {
-      hideSelectionToolbar();
+      if (e.type === "mousedown") hideSelectionToolbar();
     }
-    if (!hlPopover.hidden && !hlPopover.contains(e.target) && !(e.target.closest && e.target.closest("mark.acid-hl"))) {
+    if (!hlPopover.hidden && !hlPopover.contains(e.target) && !(e.target.closest && e.target.closest("mark.acid-hl, .acid-hl-comment-badge"))) {
       closeHlPopover();
     }
-  });
+  }
+
+  document.addEventListener("mousedown", handleOutsideDismiss);
+  document.addEventListener("touchstart", function (e) {
+    if (isDraggingPopover || Date.now() < toolbarInteractUntil) return;
+    if (!hlPopover.hidden && !hlPopover.contains(e.target) && !(e.target.closest && e.target.closest("mark.acid-hl, .acid-hl-comment-badge"))) {
+      closeHlPopover();
+    }
+  }, { passive: true });
 
   document.addEventListener("click", function (e) {
     const target = e.target && e.target.closest ? e.target.closest("mark.acid-hl, .acid-hl-comment-badge") : null;
